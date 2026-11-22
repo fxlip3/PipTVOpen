@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Looks for the PipTV server, outside the screen's thread: the address that worked last time, the one that
+     came with the installation and a shout to the whole home network (UDP), all at the same time. -->
+<component name="FindTask" extends="Task">
+  <interface>
+    <!-- in: try only this address (the one typed by hand), "http://1.2.3.4:8090/" -->
+    <field id="typed" type="string" />
+    <!-- out: the server's address, or "" with the reason: none | network | old_app | old_pc -->
+    <field id="server" type="string" />
+    <field id="reason" type="string" />
+    <field id="done" type="boolean" alwaysNotify="true" />
+  </interface>
+  <script type="text/brightscript" uri="FindTask.brs" />
+</component>

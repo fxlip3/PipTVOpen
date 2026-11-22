@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Player: vídeo nativo da Roku (rápido) + "Pular abertura" + próximo episódio + áudio. -->
+<component name="Player" extends="Group">
+  <interface>
+    <field id="iniciar" type="assocarray" onChange="aoIniciar" />
+    <field id="fim" type="boolean" alwaysNotify="true" />
+    <field id="salvo" type="boolean" alwaysNotify="true" />
+    <!-- o computador não respondeu ao abrir o vídeo: o player já saiu e a cena principal mostra a tela de conexão -->
+    <field id="perdeu" type="boolean" alwaysNotify="true" />
+    <field id="ativar" type="boolean" alwaysNotify="true" onChange="aoAtivar" />
+  </interface>
+  <script type="text/brightscript" uri="util.brs" />
+  <script type="text/brightscript" uri="texts.brs" />
+  <script type="text/brightscript" uri="Player.brs" />
+  <children>
+    <Rectangle width="1280" height="720" color="0x000000FF" />
+    <Video id="video" width="1280" height="720" />
+
+    <Label id="carregando" translation="[0,340]" width="1280" horizAlign="center" color="0xA3B8BDFF" />
+
+    <Group id="pular" translation="[1036,560]" visible="false">
+      <Poster id="pularFundo" uri="pkg:/images/ret.9.png" width="200" height="50" />
+      <Label id="pularTxt" width="200" height="50" horizAlign="center" vertAlign="center" />
+    </Group>
+
+    <Group id="prox" translation="[690,520]" visible="false">
+      <Rectangle width="546" height="132" color="0x080E10F2" />
+      <Poster id="proxImg" translation="[14,14]" width="186" height="104" loadWidth="200" loadHeight="112" />
+      <Rectangle translation="[14,14]" width="186" height="104" color="0x04070870" />
+      <Label id="proxNum" translation="[14,14]" width="186" height="104" horizAlign="center" vertAlign="center" color="0xFFFFFFFF" />
+      <Label id="proxRot" translation="[216,18]" width="316" color="0x7FE0D6FF" />
+      <Label id="proxTit" translation="[216,42]" width="316" color="0xE8F1F2FF" />
+      <Label id="proxDica" translation="[216,94]" width="316" color="0xA3B8BDFF" />
+    </Group>
+
+    <Group id="audio" visible="false">
+      <Rectangle translation="[860,0]" width="420" height="720" color="0x080E10F5" />
+      <Label id="audioTit" translation="[900,70]" color="0xA3B8BDFF" />
+      <LabelList id="audioLista" translation="[900,104]" itemSize="[340,42]" itemSpacing="[0,4]" numRows="9"
+        color="0xA3B8BDFF" focusedColor="0x061012FF" focusBitmapUri="pkg:/images/ret.9.png" />
+      <Label id="legTxt" translation="[900,560]" width="340" wrap="true" color="0xA3B8BDFF" />
+    </Group>
+
+    <Timer id="contagem" duration="1" repeat="true" />
+    <Timer id="salvar" duration="10" repeat="true" />
+  </children>
+</component>

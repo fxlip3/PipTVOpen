@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Cartão das fileiras da tela inicial (pôster ou paisagem). Leve: 1 imagem + degradê pronto + textos. -->
+<component name="CardItem" extends="Group">
+  <interface>
+    <field id="itemContent" type="node" onChange="aoConteudo" />
+    <field id="width" type="float" onChange="aoTamanho" />
+    <field id="height" type="float" onChange="aoTamanho" />
+  </interface>
+  <script type="text/brightscript" uri="texts.brs" />
+  <script type="text/brightscript" uri="CardItem.brs" />
+  <children>
+    <Rectangle id="base" color="0x18262AFF" />
+    <Poster id="img" loadDisplayMode="scaleToFill" />
+    <Poster id="grad" uri="pkg:/images/card_grad.png" loadDisplayMode="scaleToFill" />
+    <Group id="selo" translation="[9,9]">
+      <Rectangle id="seloFundo" height="19" color="0x040708C8" />
+      <Label id="seloTxt" translation="[6,0]" height="19" vertAlign="center" color="0xE8F1F2FF" />
+    </Group>
+    <Label id="nome" color="0xE8F1F2FF" wrap="true" maxLines="2" lineSpacing="0" />
+    <Label id="sub" color="0xA3B8BDFF" />
+    <Label id="vazio" color="0xA3B8BDFF" wrap="true" visible="false" />
+    <Rectangle id="barraFundo" height="4" color="0xFFFFFF33" visible="false" />
+    <Rectangle id="barra" height="4" color="0x19B5A8FF" visible="false" />
+  </children>
+</component>

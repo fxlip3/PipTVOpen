@@ -1,0 +1,30 @@
+# Runs the tests on every change. (Written before the repository was on GitHub: not run there yet.)
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - name: FFmpeg
+        run: choco install ffmpeg --no-progress -y
+      - name: PipTV and its tools
+        run: pip install -e ".[dev]"
+      - name: Style
+        run: python -m ruff check .
+      - name: Tests
+        # The window's tests drive the page in the Microsoft Edge the runner already has.
+        run: python -m pytest

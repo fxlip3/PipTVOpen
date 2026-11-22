@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.venv/
+venv/
+build/
+dist/
+
+# Never publish: personal settings, keys, passwords, notes
+roku.txt
+tmdb.txt
+config.json
+server.json
+progress.json
+queue.json
+probe.json
+tv_screenshot.png
+startup-error.txt
+
+# User data that may end up next to the code during development
+/data/
+/library/
+/biblioteca/
+*.partial
+*.log
+
+# The installer (tools/build_installer.py): the ffmpeg it downloads and its work go to build/, the result to
+# dist/ (both ignored above). Nothing of that is committed, and neither is an ffmpeg put next to the code.
+/ffmpeg/
+PipTV-Setup-*.exe
+PipTV-Setup-*.exe.sha256
+
+# Editors / OS
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

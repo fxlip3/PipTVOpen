@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Episódio na página da série: miniatura + título + duração/progresso. -->
+<component name="EpItem" extends="Group">
+  <interface>
+    <field id="itemContent" type="node" onChange="aoConteudo" />
+    <field id="width" type="float" />
+    <field id="height" type="float" />
+    <field id="focusPercent" type="float" onChange="aoFoco" />
+    <field id="rowListHasFocus" type="boolean" onChange="aoFoco" />
+  </interface>
+  <script type="text/brightscript" uri="texts.brs" />
+  <script type="text/brightscript" uri="EpItem.brs" />
+  <children>
+    <Rectangle width="266" height="150" color="0x18262AFF" />
+    <Poster id="img" width="266" height="150" loadWidth="266" loadHeight="150" />
+    <Group translation="[8,8]">
+      <Rectangle id="numFundo" height="20" color="0x040708CC" />
+      <Label id="num" translation="[6,0]" height="20" vertAlign="center" color="0xE8F1F2FF" />
+    </Group>
+    <Rectangle id="visto" translation="[236,8]" width="22" height="22" color="0x0E7F78FF" visible="false">
+      <Poster uri="pkg:/images/check.png" width="22" height="22" />
+    </Rectangle>
+    <Rectangle id="barraFundo" translation="[0,146]" width="266" height="4" color="0xFFFFFF33" visible="false" />
+    <Rectangle id="barra" translation="[0,146]" height="4" color="0x19B5A8FF" visible="false" />
+    <Poster id="anel" uri="pkg:/images/foco.9.png" translation="[-4,-4]" width="274" height="158" opacity="0" />
+    <Label id="titulo" translation="[0,162]" width="266" color="0xE8F1F2FF" />
+    <Label id="detalhe" translation="[0,186]" width="266" color="0xA3B8BDFF" />
+  </children>
+</component>

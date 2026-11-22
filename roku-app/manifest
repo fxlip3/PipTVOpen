@@ -1,0 +1,12 @@
+title=PipTV
+subtitle=Sua biblioteca na TV
+major_version=0
+minor_version=3
+build_version=2
+ui_resolutions=hd
+mm_icon_focus_hd=pkg:/images/icone_hd.png
+mm_icon_side_hd=pkg:/images/icone_hd.png
+splash_screen_hd=pkg:/images/splash_hd.png
+splash_color=#0A1012
+splash_min_time=600
+supports_input_launch=1

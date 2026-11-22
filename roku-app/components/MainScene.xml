@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- PipTV: cena principal. Acha o computador (Connect), troca entre Início, Série e Player e cuida do botão Voltar. -->
+<component name="MainScene" extends="Scene">
+  <script type="text/brightscript" uri="MainScene.brs" />
+  <children>
+    <Inicio id="inicio" visible="false" />
+    <Serie id="serie" visible="false" />
+    <Player id="player" visible="false" />
+    <Connect id="conexao" />
+    <Timer id="pulso" duration="5" repeat="true" />
+  </children>
+</component>

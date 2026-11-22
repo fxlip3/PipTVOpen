@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Pedido HTTP ao servidor do PC, fora da linha da interface (não trava a navegação). -->
+<component name="ApiTask" extends="Task">
+  <interface>
+    <field id="url" type="string" />
+    <field id="metodo" type="string" value="GET" />
+    <field id="corpo" type="string" />
+    <!-- quanto esperar pela resposta, em milissegundos -->
+    <field id="espera" type="integer" value="8000" />
+    <field id="resposta" type="assocarray" />
+    <field id="erro" type="string" />
+    <!-- "rede": o PC não respondeu (desligado, PipTV fechado, outra rede). "servidor": respondeu algo inesperado. -->
+    <field id="falha" type="string" />
+    <field id="pronto" type="boolean" alwaysNotify="true" />
+  </interface>
+  <script type="text/brightscript" uri="ApiTask.brs" />
+</component>

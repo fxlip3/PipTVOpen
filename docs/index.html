@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PipTV: o que está no seu computador, na sua TV</title>
+<meta name="description" content="O PipTV mostra na Roku TV os vídeos que você guarda no computador, pela rede da sua casa, com capas, temporadas e continuar assistindo. Gratuito e de código aberto.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0a1012">
+<link rel="icon" href="img/favicon.ico">
+<script>
+  // =====================================================================================================
+  //  PLACEHOLDER: THE ADDRESS OF THE REPOSITORY.
+  //  The repository does not exist yet. When it does, put its address here (this is the only edit), e.g.
+  //      var REPOSITORY = 'https://github.com/someone/PipTV';
+  //  While it is empty, the "source code" links stay hidden and the guide links open the .md files that
+  //  sit next to this page. Once it is filled in, the guide links open the guide as GitHub shows it.
+  // =====================================================================================================
+  var REPOSITORY = '';
+
+  // The language: what the visitor chose before, else the browser's language (Portuguese, or English for
+  // everybody else). Without JavaScript the page is in Portuguese. "?lang=en" and "?lang=pt" also work.
+  (function () {
+    var root = document.documentElement, chosen = '';
+    try { chosen = new URLSearchParams(location.search).get('lang') || localStorage.getItem('piptv-lang') || ''; } catch (e) { /* no storage */ }
+    if (chosen !== 'pt' && chosen !== 'en') {
+      var first = ((navigator.languages && navigator.languages[0]) || navigator.language || 'pt').toLowerCase();
+      chosen = first.indexOf('pt') === 0 ? 'pt' : 'en';
+    }
+    root.className = 'js';
+    window.setLanguage = function (language, remember) {
+      root.setAttribute('data-lang', language);
+      root.lang = language === 'en' ? 'en' : 'pt-BR';
+      document.title = language === 'en' ? 'PipTV: what is on your computer, on your TV' : 'PipTV: o que está no seu computador, na sua TV';
+      if (remember) { try { localStorage.setItem('piptv-lang', language); } catch (e) { /* no storage */ } }
+      var buttons = document.querySelectorAll('[data-language]');
+      for (var i = 0; i < buttons.length; i++) buttons[i].setAttribute('aria-pressed', String(buttons[i].getAttribute('data-language') === language));
+    };
+    window.setLanguage(chosen, false);
+  })();
+</script>
+<style>
+  @font-face { font-family: 'Sora'; src: url('fonts/Sora-ExtraBold.ttf') format('truetype'); font-weight: 800; font-display: swap; }
+  @font-face { font-family: 'Sora'; src: url('fonts/Sora-Bold.ttf') format('truetype'); font-weight: 700; font-display: swap; }
+  @font-face { font-family: 'Manrope'; src: url('fonts/Manrope-Medium.ttf') format('truetype'); font-weight: 500; font-display: swap; }
+  @font-face { font-family: 'Manrope'; src: url('fonts/Manrope-Bold.ttf') format('truetype'); font-weight: 700; font-display: swap; }
+
+  /* The same identity as the program window: near-black background, teal accent, Sora for titles, Manrope for text. */
+  :root {
+    --bg: #0a1012; --panel: #111b1e; --panel-2: #162327; --line: rgba(232, 241, 242, .1);
+    --text: #e8f1f2; --muted: #a3b8bd; --accent: #19b5a8; --accent-dark: #0e7f78; --accent-soft: #7fe0d6;
+    --good: #5fd6a0; --warn: #f0c060;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 64px; -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 500 17px/1.6 'Manrope', 'Segoe UI', system-ui, sans-serif; overflow-x: hidden; }
+  [hidden] { display: none !important; }
+  /* Two languages in one page: the one that is not in use is hidden. */
+  html:not([data-lang="en"]) body [lang="en"] { display: none !important; }
+  html[data-lang="en"] body [lang="pt-BR"] { display: none !important; }
+
+  h1, h2, h3 { font-family: 'Sora', 'Segoe UI', sans-serif; margin: 0; letter-spacing: -.015em; line-height: 1.15; }
+  h1 { font-size: clamp(34px, 5.2vw, 58px); font-weight: 800; }
+  h2 { font-size: clamp(26px, 3.4vw, 36px); font-weight: 800; }
+  h3 { font-size: 19px; font-weight: 700; line-height: 1.3; }
+  p { margin: 0; }
+  a { color: var(--accent-soft); text-underline-offset: 3px; }
+  a:hover { color: #fff; }
+  strong { font-weight: 700; color: #fff; }
+  img { max-width: 100%; height: auto; display: block; }
+  :focus-visible { outline: 2px solid var(--accent-soft); outline-offset: 3px; border-radius: 6px; }
+  ::selection { background: var(--accent-dark); }
+
+  .wrap { width: min(1120px, 100% - 40px); margin: 0 auto; }
+  section { padding: 72px 0; }
+  section + section { border-top: 1px solid var(--line); }
+  .eyebrow { font-size: 13px; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; color: var(--accent-soft); margin-bottom: 12px; }
+  .lead { color: #c9d8db; font-size: 19px; max-width: 720px; margin-top: 16px; }
+  .muted { color: var(--muted); }
+  .fine { color: var(--muted); font-size: 14.5px; }
+
+  /* Top bar */
+  header.top { position: sticky; top: 0; z-index: 5; background: rgba(7, 12, 14, .92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+  .top .wrap { display: flex; align-items: center; gap: 22px; height: 64px; }
+  .top .logo img { width: 126px; }
+  .top nav { display: flex; gap: 22px; margin-left: auto; font-size: 15px; font-weight: 700; }
+  .top nav a { color: var(--muted); text-decoration: none; }
+  .top nav a:hover { color: var(--text); }
+  .switch { display: none; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; flex: none; }
+  .js .switch { display: flex; }
+  .switch button { font: inherit; font-size: 14px; font-weight: 700; color: var(--muted); background: none; border: 0; padding: 7px 12px; cursor: pointer; }
+  .switch button[aria-pressed="true"] { background: var(--accent-dark); color: #fff; }
+
+  /* Buttons */
+  .btn { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line); background: var(--panel-2); color: var(--text); border-radius: 12px;
+    padding: 12px 20px; font-weight: 700; text-decoration: none; }
+  .btn:hover { background: #1d2e33; color: #fff; }
+  .btn.primary { background: var(--accent-dark); border-color: transparent; color: #fff; }
+  .btn.primary:hover { background: #119288; }
+  .row { display: flex; flex-wrap: wrap; gap: 12px; }
+
+  /* Hero */
+  .hero { padding: 64px 0 76px; background: radial-gradient(900px 480px at 85% 0%, rgba(25, 181, 168, .16), transparent 70%); }
+  .hero .wrap { display: grid; grid-template-columns: 1.05fr 1fr; gap: 54px; align-items: center; }
+  .hero .lead { font-size: 20px; }
+  .hero .row { margin-top: 28px; }
+  .pill { display: inline-flex; align-items: flex-start; gap: 10px; margin-top: 26px; padding: 10px 14px; border-radius: 12px; font-size: 15px;
+    background: rgba(240, 192, 96, .09); border: 1px solid rgba(240, 192, 96, .32); color: #f6dba0; }
+  .pill i { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--warn); margin-top: 8px; }
+
+  /* The TV, drawn (there is no screenshot of the TV app) */
+  .tv { margin: 0; container-type: inline-size; }
+  .tv-set { border: 1.6cqw solid #05090a; border-radius: 2.6cqw; background: #05090a; box-shadow: 0 0 0 1px rgba(232, 241, 242, .14), 0 40px 90px rgba(0, 0, 0, .55); }
+  .tv-screen { aspect-ratio: 16 / 9; border-radius: 1.2cqw; overflow: hidden; padding: 4.2cqw 0 0 5cqw; display: flex; flex-direction: column; gap: 1.5cqw;
+    background: radial-gradient(70% 90% at 80% 0%, rgba(25, 181, 168, .28), transparent 70%), linear-gradient(180deg, #0f2326, #0a1012 70%); font-size: 2.3cqw; }
+  .tv-brand { font: 800 3.6cqw 'Sora', sans-serif; letter-spacing: -.02em; margin-bottom: 1.2cqw; }
+  .tv-brand b { color: var(--accent); font-weight: 800; }
+  .tv-label { font-weight: 700; color: #dbe7e9; }
+  .tv-cards { display: flex; gap: 1.8cqw; }
+  .tv-cards i { flex: none; border-radius: 1.2cqw; position: relative; overflow: hidden; }
+  .tv-cards.wide i { width: 27cqw; aspect-ratio: 16 / 9; }
+  .tv-cards.tall i { width: 13.4cqw; aspect-ratio: 2 / 3; }
+  .tv-cards i.focus { outline: .6cqw solid var(--accent); outline-offset: .5cqw; }
+  .tv-cards i u { position: absolute; left: 0; bottom: 0; height: .9cqw; background: var(--accent); }
+  .tv-cards.wide { margin-bottom: 1.4cqw; padding-top: 1cqw; }
+  .a1 { background: radial-gradient(circle at 32% 34%, #ffe9b0 0 13%, transparent 13.5%), linear-gradient(#123a4a 0 20%, #7d5a5a 20% 40%, #f2a65a 40% 58%, #b56576 58% 72%, #6d597a 72% 86%, #2b2d42 86%); }
+  .a2 { background: radial-gradient(circle at 68% 30%, #fff 0 12%, transparent 12.5%), linear-gradient(#3a7ca5 0 25%, #8ab6d2 25% 45%, #d9f0ff 45% 60%, #81c3a0 60% 74%, #3f8f6f 74% 88%, #1f4f43 88%); }
+  .a3 { background: radial-gradient(circle at 40% 32%, #ffd9a0 0 12%, transparent 12.5%), linear-gradient(#4a2377 0 22%, #a4586f 22% 42%, #ff8c69 42% 58%, #c44569 58% 72%, #7b2d5f 72% 86%, #35183f 86%); }
+  .a4 { background: radial-gradient(circle at 60% 36%, #f4f1de 0 11%, transparent 11.5%), linear-gradient(#0b1026 0 30%, #1e2b53 30% 56%, #24356b 56% 72%, #18224f 72% 86%, #0c1230 86%); }
+  .a5 { background: radial-gradient(circle at 36% 30%, #c9f5ee 0 13%, transparent 13.5%), linear-gradient(#0a2b2e 0 22%, #117069 22% 42%, #19b5a8 42% 58%, #12867d 58% 72%, #0c5a55 72% 86%, #062f2d 86%); }
+  .a6 { background: radial-gradient(circle at 62% 32%, #f2705f 0 12%, transparent 12.5%), linear-gradient(#e39a3b 0 25%, #efc282 25% 45%, #fbe9c9 45% 58%, #d98a47 58% 72%, #b0602f 72% 86%, #6b3519 86%); }
+  .a7 { background: radial-gradient(circle at 66% 34%, #fff3b0 0 12%, transparent 12.5%), linear-gradient(#06397a 0 25%, #4b8bb3 25% 45%, #8fdcec 45% 58%, #1493c4 58% 72%, #0b6aa6 72% 86%, #04205a 86%); }
+  .tv-foot { width: 34%; height: 1.6cqw; margin: 0 auto; background: #05090a; border-radius: 0 0 2cqw 2cqw; box-shadow: 0 1px 0 rgba(232, 241, 242, .12); }
+  .tv figcaption { text-align: center; margin-top: 16px; }
+
+  /* Why */
+  .why { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; }
+  .why ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+  .why li { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px 16px 50px; position: relative; color: #d6e2e4; }
+  .why li::before { content: ''; position: absolute; left: 20px; top: 26px; width: 14px; height: 3px; border-radius: 3px; background: var(--accent); }
+
+  /* Steps */
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 36px; counter-reset: step; list-style: none; padding: 0; }
+  .steps li { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 26px 24px; display: flex; flex-direction: column; gap: 10px; counter-increment: step; }
+  .steps li::before { content: counter(step); width: 42px; height: 42px; border-radius: 50%; background: var(--accent-dark); color: #fff; font: 800 19px/42px 'Sora', sans-serif; text-align: center; margin-bottom: 6px; }
+  .steps p { color: #c9d8db; }
+
+  /* What it takes care of */
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 36px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 24px; display: flex; flex-direction: column; gap: 10px; }
+  .card svg { width: 30px; height: 30px; fill: none; stroke: var(--accent); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; margin-bottom: 4px; }
+  .card p { color: #c9d8db; font-size: 16px; }
+
+  /* Pictures of the window */
+  .shots { display: grid; grid-template-columns: 1fr 1fr; gap: 28px 24px; margin-top: 36px; }
+  .shots figure { margin: 0; }
+  .shots a { display: block; border-radius: 14px; overflow: hidden; border: 1px solid rgba(232, 241, 242, .16); box-shadow: 0 22px 50px rgba(0, 0, 0, .45); background: var(--panel); }
+  .shots a:hover { border-color: rgba(25, 181, 168, .6); }
+  .shots figcaption { margin-top: 12px; color: #c9d8db; font-size: 16px; }
+  .shots figcaption b { color: #fff; font-weight: 700; }
+
+  /* Two columns of plain lists: what you need, status, privacy */
+  .split { display: grid; grid-template-columns: 1fr 1.25fr; gap: 48px; align-items: start; }
+  .list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+  .list li { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px 16px 52px; position: relative; color: #d6e2e4; }
+  .list li::before { content: ''; position: absolute; left: 20px; top: 21px; width: 16px; height: 16px; border-radius: 50%; }
+  .list.yes li::before { background: var(--accent-dark); box-shadow: inset 0 0 0 4px var(--panel), 0 0 0 2px var(--accent); width: 12px; height: 12px; left: 22px; top: 24px; }
+  .list.now li::before { background: var(--warn); width: 10px; height: 10px; left: 23px; top: 25px; }
+  .list.now li.done::before { background: var(--good); }
+  .note { margin-top: 18px; }
+
+  /* Questions */
+  .faq { display: flex; flex-direction: column; gap: 12px; margin-top: 32px; max-width: 860px; }
+  details { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; }
+  summary { cursor: pointer; padding: 17px 52px 17px 20px; font-weight: 700; color: #fff; list-style: none; position: relative; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: '+'; position: absolute; right: 20px; top: 50%; transform: translateY(-52%); font: 500 26px/1 'Manrope', sans-serif; color: var(--accent-soft); }
+  details[open] summary::after { content: '\2212'; }
+  details p { padding: 0 20px 18px; color: #c9d8db; }
+
+  footer { border-top: 1px solid var(--line); background: #070c0e; padding: 44px 0 56px; color: var(--muted); font-size: 15px; }
+  footer .wrap { display: flex; flex-direction: column; gap: 14px; }
+  footer img { width: 112px; margin-bottom: 6px; }
+  footer .links { display: flex; flex-wrap: wrap; gap: 8px 22px; font-weight: 700; }
+
+  @media (max-width: 900px) {
+    section { padding: 56px 0; }
+    .hero { padding: 40px 0 56px; }
+    .hero .wrap, .why, .split { grid-template-columns: 1fr; gap: 34px; }
+    .steps, .cards { grid-template-columns: 1fr; }
+    .top nav { display: none; }
+    .switch { margin-left: auto; }
+  }
+  @media (max-width: 640px) {
+    body { font-size: 16px; }
+    .shots { grid-template-columns: 1fr; }
+    .lead, .hero .lead { font-size: 18px; }
+    .btn { width: 100%; justify-content: center; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="#inicio"><img src="img/logo_hd.png" width="168" height="44" alt="PipTV"></a>
+    <nav>
+      <a href="#como-funciona"><span lang="pt-BR">Como funciona</span><span lang="en">How it works</span></a>
+      <a href="#telas"><span lang="pt-BR">Telas</span><span lang="en">Screens</span></a>
+      <a href="#situacao"><span lang="pt-BR">Situação</span><span lang="en">Status</span></a>
+      <a href="#perguntas"><span lang="pt-BR">Perguntas</span><span lang="en">Questions</span></a>
+    </nav>
+    <div class="switch" role="group" aria-label="Idioma / Language">
+      <button type="button" data-language="pt" aria-pressed="true" title="Português (Brasil)">PT</button>
+      <button type="button" data-language="en" aria-pressed="false" title="English">EN</button>
+    </div>
+  </div>
+</header>
+
+<main id="inicio">
+
+<div class="hero">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow"><span lang="pt-BR">Do computador para a Roku TV</span><span lang="en">From your computer to your Roku TV</span></p>
+      <h1 lang="pt-BR">O que está no seu computador, na sua TV.</h1>
+      <h1 lang="en">What is on your computer, on your TV.</h1>
+      <p class="lead" lang="pt-BR">O PipTV mostra na Roku TV os vídeos que você guarda no PC, pela rede da sua casa, com capas, temporadas e “continuar assistindo”. Sem pen drive e sem cabo.</p>
+      <p class="lead" lang="en">PipTV shows the videos you keep on your PC on a Roku TV, over your home network, with posters, seasons and “continue watching”. No USB stick and no cable.</p>
+      <div class="row">
+        <a class="btn primary" href="#como-funciona"><span lang="pt-BR">Ver como funciona</span><span lang="en">See how it works</span></a>
+        <a class="btn" lang="pt-BR" href="guia.pt-BR.md" data-path="docs/guia.pt-BR.md">Ler o guia</a>
+        <a class="btn" lang="en" href="guide.md" data-path="docs/guide.md">Read the guide</a>
+        <a class="btn" data-path="" hidden><span lang="pt-BR">Código no GitHub</span><span lang="en">Source on GitHub</span></a>
+      </div>
+      <p class="pill"><i></i>
+        <span lang="pt-BR">Projeto no começo: hoje ainda é preciso ter o Python instalado. O instalador está sendo feito. <a href="#situacao">Veja a situação</a>.</span>
+        <span lang="en">Early days: today it still needs Python installed. An installer is being made. <a href="#situacao">See the status</a>.</span>
+      </p>
+    </div>
+
+    <figure class="tv">
+      <div class="tv-set" role="img" aria-label="Desenho de uma TV com capas de vídeos / Drawing of a TV showing video posters">
+        <div class="tv-screen">
+          <div class="tv-brand">Pip<b>TV</b></div>
+          <div class="tv-label"><span lang="pt-BR">Continuar assistindo</span><span lang="en">Continue watching</span></div>
+          <div class="tv-cards wide"><i class="a1 focus"><u style="width: 62%"></u></i><i class="a2"><u style="width: 28%"></u></i><i class="a3"><u style="width: 80%"></u></i><i class="a4"><u style="width: 45%"></u></i></div>
+          <div class="tv-label"><span lang="pt-BR">Sua biblioteca</span><span lang="en">Your library</span></div>
+          <div class="tv-cards tall"><i class="a5"></i><i class="a6"></i><i class="a7"></i><i class="a3"></i><i class="a2"></i><i class="a1"></i><i class="a4"></i></div>
+        </div>
+      </div>
+      <div class="tv-foot"></div>
+      <figcaption class="fine">
+        <span lang="pt-BR">Desenho, não é uma captura de tela: na TV, o app mostra sua biblioteca mais ou menos assim.</span>
+        <span lang="en">A drawing, not a screenshot: on the TV, the app shows your library roughly like this.</span>
+      </figcaption>
+    </figure>
+  </div>
+</div>
+
+<section id="ideia">
+  <div class="wrap why">
+    <div>
+      <p class="eyebrow"><span lang="pt-BR">A ideia</span><span lang="en">The idea</span></p>
+      <h2 lang="pt-BR">Mandar um vídeo para a TV nem sempre é simples</h2>
+      <h2 lang="en">Getting a video onto the TV is not always simple</h2>
+      <p class="lead" lang="pt-BR">O PipTV nasceu de um incômodo de casa. O computador já tem os vídeos, a TV já está na mesma rede: faltava só um jeito fácil de apresentar um ao outro, com uma tela boa de usar no sofá.</p>
+      <p class="lead" lang="en">PipTV came out of an everyday annoyance. The computer already has the videos, the TV is already on the same network: all that was missing was an easy way to introduce them, with a screen that is nice to use from the sofa.</p>
+    </div>
+    <ul lang="pt-BR">
+      <li>Uma Roku TV nem sempre facilita na hora de receber um vídeo.</li>
+      <li>Nem sempre tem um pen drive por perto.</li>
+      <li>Às vezes você quer ver algo que não está em nenhum streaming: os vídeos da família, uma gravação antiga, aquilo que só você tem.</li>
+      <li>Não há uma entrada HDMI à mão na TV, ou não existe cabo comprido o bastante para chegar até o PC.</li>
+    </ul>
+    <ul lang="en">
+      <li>A Roku TV does not always make it easy to send it a video.</li>
+      <li>There is not always a USB stick around.</li>
+      <li>Sometimes you want to watch something that is not on any streaming service: family videos, an old recording, things only you have.</li>
+      <li>There is no HDMI socket within reach on the TV, or no cable long enough to get to the PC.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="como-funciona">
+  <div class="wrap">
+    <p class="eyebrow"><span lang="pt-BR">Como funciona</span><span lang="en">How it works</span></p>
+    <h2><span lang="pt-BR">Três passos</span><span lang="en">Three steps</span></h2>
+    <ol class="steps">
+      <li>
+        <h3><span lang="pt-BR">Adicione os vídeos</span><span lang="en">Add your videos</span></h3>
+        <p lang="pt-BR">Arraste os arquivos, ou uma pasta inteira, para a janela do PipTV. Ele olha cada vídeo, dá um nome ao título e prepara uma cópia que a TV consegue tocar.</p>
+        <p lang="en">Drag the files, or a whole folder, onto the PipTV window. It looks at each video, names the title and prepares a copy the TV can play.</p>
+      </li>
+      <li>
+        <h3><span lang="pt-BR">Ligue</span><span lang="en">Turn it on</span></h3>
+        <p lang="pt-BR">Um clique no botão. Enquanto o PipTV está ligado, o computador entrega os vídeos para a TV. Fechou a janela, desligou tudo.</p>
+        <p lang="en">One click on the button. While PipTV is on, the computer hands the videos to the TV. Close the window and everything is off.</p>
+      </li>
+      <li>
+        <h3><span lang="pt-BR">Abra o app na TV</span><span lang="en">Open the app on the TV</span></h3>
+        <p lang="pt-BR">O app PipTV acha o computador sozinho e mostra a sua biblioteca: capas, temporadas, “continuar assistindo”, “pular abertura” e “próximo episódio”.</p>
+        <p lang="en">The PipTV app finds the computer by itself and shows your library: posters, seasons, “continue watching”, “skip intro” and “next episode”.</p>
+      </li>
+    </ol>
+    <p class="fine note" lang="pt-BR">Só na primeira vez: um assistente, dentro do próprio PipTV, acha a TV na sua rede e instala o app nela.</p>
+    <p class="fine note" lang="en">Only the first time: an assistant, inside PipTV itself, finds the TV on your network and installs the app on it.</p>
+  </div>
+</section>
+
+<section id="cuida">
+  <div class="wrap">
+    <p class="eyebrow"><span lang="pt-BR">O que ele resolve por você</span><span lang="en">What it takes care of</span></p>
+    <h2><span lang="pt-BR">A parte chata fica com o PipTV</span><span lang="en">PipTV handles the fiddly part</span></h2>
+    <div class="cards">
+      <div class="card">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>
+        <h3><span lang="pt-BR">Copiar ou converter? Ele diz</span><span lang="en">Copy or convert? It tells you</span></h3>
+        <p lang="pt-BR">Para cada vídeo, em palavras simples: a TV já toca, e é só copiar (leva segundos); ou precisa converter, com o motivo e o tempo estimado antes de começar.</p>
+        <p lang="en">For each video, in plain words: the TV already plays it, so it is only copied (it takes seconds); or it needs converting, with the reason and the estimated time before it starts.</p>
+      </div>
+      <div class="card">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M7 15h4M13 15h4M7 11.5h7"/></svg>
+        <h3><span lang="pt-BR">Legendas de anime, como foram feitas</span><span lang="en">Anime subtitles, exactly as made</span></h3>
+        <p lang="pt-BR">Legendas estilizadas, com letreiros, cores e posições, a Roku não sabe desenhar. O PipTV grava essas legendas na imagem, com as fontes originais. Legendas simples ficam separadas: liga e desliga na TV.</p>
+        <p lang="en">Styled subtitles, with signs, colours and positions, are something a Roku cannot draw. PipTV burns them into the picture, with the original fonts. Plain subtitles stay separate: on and off on the TV.</p>
+      </div>
+      <div class="card">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4M8 6v12M12 9v6M16 4v16M20 10v4"/></svg>
+        <h3><span lang="pt-BR">Mais de um áudio</span><span lang="en">Several audio tracks</span></h3>
+        <p lang="pt-BR">Se o vídeo tem mais de um áudio, dublado e original, por exemplo, todos ficam, e você troca na TV.</p>
+        <p lang="en">If the video has more than one audio track, dubbed and original, for instance, all of them are kept and you switch on the TV.</p>
+      </div>
+      <div class="card">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2.5"/><circle cx="10" cy="9" r="2"/><path d="M4 17l5-4 4 3 3-2 4 3"/></svg>
+        <h3><span lang="pt-BR">Capas, do seu jeito</span><span lang="en">Posters, your way</span></h3>
+        <p lang="pt-BR">Três opções: buscar no TMDB com a sua própria chave gratuita, usar imagens e textos seus, ou nada disso. Nesse caso o PipTV usa cenas do próprio vídeo.</p>
+        <p lang="en">Three ways: from TMDB with your own free key, your own pictures and texts, or none of that. PipTV then uses frames of the video itself.</p>
+      </div>
+      <div class="card">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5a10 10 0 0 1 14 0M8 15.5a6 6 0 0 1 8 0"/><circle cx="12" cy="18.6" r="1.2" style="fill: var(--accent); stroke: none"/><path d="M2 9.5a14 14 0 0 1 20 0"/></svg>
+        <h3><span lang="pt-BR">A TV acha o computador sozinha</span><span lang="en">The TV finds the computer by itself</span></h3>
+        <p lang="pt-BR">Sem digitar endereço. E, se um dia não achar, a própria TV diz o que fazer.</p>
+        <p lang="en">No address to type. And if one day it cannot find it, the TV itself tells you what to do.</p>
+      </div>
+      <div class="card">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5M8.5 11l2 2 3.5-4"/></svg>
+        <h3><span lang="pt-BR">Não funcionou? Ele confere</span><span lang="en">Not working? It checks</span></h3>
+        <p lang="pt-BR">Um botão confere o firewall, o tipo de rede e a VPN, e diz o que encontrou, com um atalho para a tela certa do Windows. Ele não muda nada sozinho.</p>
+        <p lang="en">One button checks the firewall, the kind of network and the VPN, and says what it found, with a shortcut to the right Windows screen. It changes nothing by itself.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="telas">
+  <div class="wrap">
+    <p class="eyebrow"><span lang="pt-BR">Telas</span><span lang="en">Screens</span></p>
+    <h2><span lang="pt-BR">O programa por dentro</span><span lang="en">A look inside the program</span></h2>
+    <p class="lead" lang="pt-BR">Capturas da janela do PipTV no computador, com vídeos de exemplo: os títulos e as capas foram inventados e desenhados para estas imagens. Clique numa imagem para ver maior.</p>
+    <p class="lead" lang="en">Pictures of the PipTV window on the computer, with sample videos: the titles and posters were made up and drawn for these pictures. Click a picture to see it larger.</p>
+    <div class="shots">
+      <figure>
+        <a lang="pt-BR" href="img/home.pt.png"><img src="img/home.pt.png" width="2328" height="1482" loading="lazy" alt="Tela Início: o PipTV ligado, a biblioteca com 10 títulos e a TV da sala conectada"></a>
+        <a lang="en" href="img/home.en.png"><img src="img/home.en.png" width="2328" height="1482" loading="lazy" alt="Home screen: PipTV turned on, the library with 10 titles and the living room TV connected"></a>
+        <figcaption><span lang="pt-BR"><b>Início.</b> Um botão para ligar e desligar, a sua biblioteca e a TV conectada.</span><span lang="en"><b>Home.</b> One button to turn it on and off, your library and the connected TV.</span></figcaption>
+      </figure>
+      <figure>
+        <a lang="pt-BR" href="img/add.pt.png"><img src="img/add.pt.png" width="2328" height="1482" loading="lazy" alt="Tela Adicionar: um filme marcado como só copiar e uma série marcada como precisa converter, com os motivos"></a>
+        <a lang="en" href="img/add.en.png"><img src="img/add.en.png" width="2328" height="1482" loading="lazy" alt="Add screen: a movie marked as just copy and a series marked as needs converting, with the reasons"></a>
+        <figcaption><span lang="pt-BR"><b>Adicionar.</b> “Só copiar” ou “precisa converter”, com o motivo em palavras simples.</span><span lang="en"><b>Add.</b> “Just copy” or “needs converting”, with the reason in plain words.</span></figcaption>
+      </figure>
+      <figure>
+        <a lang="pt-BR" href="img/library.pt.png"><img src="img/library.pt.png" width="2328" height="1482" loading="lazy" alt="Tela Biblioteca: uma grade com dez capas de exemplo"></a>
+        <a lang="en" href="img/library.en.png"><img src="img/library.en.png" width="2328" height="1482" loading="lazy" alt="Library screen: a grid with ten sample posters"></a>
+        <figcaption><span lang="pt-BR"><b>Biblioteca.</b> Os seus títulos, como aparecem na TV.</span><span lang="en"><b>Library.</b> Your titles, as they show on the TV.</span></figcaption>
+      </figure>
+      <figure>
+        <a lang="pt-BR" href="img/title.pt.png"><img src="img/title.pt.png" width="2328" height="1482" loading="lazy" alt="Tela de um título: campos para nome, gêneros e resumo, a capa e a imagem de fundo"></a>
+        <a lang="en" href="img/title.en.png"><img src="img/title.en.png" width="2328" height="1482" loading="lazy" alt="A title's screen: fields for name, genres and overview, the poster and the background picture"></a>
+        <figcaption><span lang="pt-BR"><b>Um título.</b> Troque nome, resumo, capa e os títulos dos episódios, sem mexer em arquivo nenhum.</span><span lang="en"><b>A title.</b> Change the name, overview, poster and episode titles without touching a file.</span></figcaption>
+      </figure>
+      <figure>
+        <a lang="pt-BR" href="img/connect-tv.pt.png"><img src="img/connect-tv.pt.png" width="2328" height="1482" loading="lazy" alt="Assistente Conectar a TV, no passo Achar a TV: uma TV encontrada na rede"></a>
+        <a lang="en" href="img/connect-tv.en.png"><img src="img/connect-tv.en.png" width="2328" height="1482" loading="lazy" alt="The Connect the TV assistant, at the Find the TV step: one TV found on the network"></a>
+        <figcaption><span lang="pt-BR"><b>Conectar a TV.</b> O assistente acha a Roku na sua rede e instala o app nela.</span><span lang="en"><b>Connect the TV.</b> The assistant finds the Roku on your network and installs the app on it.</span></figcaption>
+      </figure>
+      <figure>
+        <a lang="pt-BR" href="img/connection-check.pt.png"><img src="img/connection-check.pt.png" width="2328" height="1482" loading="lazy" alt="Conferência da conexão: uma lista do que está certo e do que pode estar no caminho, como o firewall e uma VPN"></a>
+        <a lang="en" href="img/connection-check.en.png"><img src="img/connection-check.en.png" width="2328" height="1482" loading="lazy" alt="The connection check: a list of what is fine and what may be in the way, such as the firewall and a VPN"></a>
+        <figcaption><span lang="pt-BR"><b>Não está funcionando?</b> O PipTV confere o caminho entre a TV e o computador e explica o que achou.</span><span lang="en"><b>Not working?</b> PipTV checks the way between the TV and the computer and explains what it found.</span></figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section id="precisa">
+  <div class="wrap split">
+    <div>
+      <p class="eyebrow"><span lang="pt-BR">O que você precisa</span><span lang="en">What you need</span></p>
+      <h2><span lang="pt-BR">Pouca coisa</span><span lang="en">Not much</span></h2>
+      <p class="lead" lang="pt-BR">O PipTV não está na loja da Roku. Para receber um app assim, a TV tem o “modo desenvolvedor”, que é da própria Roku, gratuito, e pode ser desligado depois. O assistente mostra o passo a passo.</p>
+      <p class="lead" lang="en">PipTV is not in the Roku store. To receive an app like this, the TV has a “developer mode”, which is Roku's own, free, and can be turned off later. The assistant shows every step.</p>
+    </div>
+    <div>
+      <ul class="list yes" lang="pt-BR">
+        <li>Um computador com <strong>Windows 10 ou 11</strong>.</li>
+        <li>Uma <strong>Roku TV</strong>, ou um aparelho Roku ligado na TV.</li>
+        <li>Os dois <strong>no mesmo roteador</strong>, por Wi&#8209;Fi ou por cabo. Rede de “convidados” não serve.</li>
+      </ul>
+      <ul class="list yes" lang="en">
+        <li>A computer with <strong>Windows 10 or 11</strong>.</li>
+        <li>A <strong>Roku TV</strong>, or a Roku player plugged into the TV.</li>
+        <li>Both <strong>on the same router</strong>, by Wi&#8209;Fi or by cable. A “guest” network will not do.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="situacao">
+  <div class="wrap split">
+    <div>
+      <p class="eyebrow"><span lang="pt-BR">Situação, sem enfeite</span><span lang="en">Status, honestly</span></p>
+      <h2><span lang="pt-BR">Funciona, mas está no começo</span><span lang="en">It works, but these are early days</span></h2>
+      <p class="lead" lang="pt-BR">Melhor saber antes de tentar: hoje o PipTV ainda pede um pouco de paciência para instalar.</p>
+      <p class="lead" lang="en">Better to know before you try: today PipTV still takes some patience to install.</p>
+      <div class="row note">
+        <a class="btn" data-path="README.pt-BR.md" lang="pt-BR" hidden>Como instalar hoje</a>
+        <a class="btn" data-path="README.md" lang="en" hidden>How to install it today</a>
+      </div>
+    </div>
+    <div>
+      <ul class="list now" lang="pt-BR">
+        <li class="done">O conversor, a janela do programa e o app da TV funcionam.</li>
+        <li>Hoje <strong>ainda é preciso instalar o Python</strong> por conta própria. Um instalador, com tudo dentro, está sendo feito.</li>
+        <li>A conversão pela placa de vídeo foi testada com NVIDIA. Para placas <strong>AMD e Intel</strong> ela existe, mas ainda não foi testada em um computador de verdade. Sem placa, o processador faz o trabalho.</li>
+        <li>O app rodou, até agora, em <strong>uma única Roku TV</strong>.</li>
+        <li>Por enquanto é só Windows e só Roku. Outras TVs são, no máximo, uma ideia para o futuro.</li>
+      </ul>
+      <ul class="list now" lang="en">
+        <li class="done">The converter, the program window and the TV app work.</li>
+        <li>Today <strong>you still have to install Python</strong> yourself. An installer, with everything inside, is being made.</li>
+        <li>Converting with the graphics card was tested with NVIDIA. For <strong>AMD and Intel</strong> cards it is there, but has not been tried on a real computer yet. With no card, the processor does the work.</li>
+        <li>The app has run, so far, on <strong>one single Roku TV</strong>.</li>
+        <li>For now it is Windows only and Roku only. Other TVs are, at most, an idea for the future.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="privacidade">
+  <div class="wrap split">
+    <div>
+      <p class="eyebrow"><span lang="pt-BR">Privacidade</span><span lang="en">Privacy</span></p>
+      <h2><span lang="pt-BR">Fica tudo em casa</span><span lang="en">Everything stays at home</span></h2>
+      <p class="lead" lang="pt-BR">O PipTV é para os seus próprios vídeos, no seu computador, na sua rede, na sua TV.</p>
+      <p class="lead" lang="en">PipTV is for your own videos, on your computer, on your network, on your TV.</p>
+    </div>
+    <div>
+      <ul class="list yes" lang="pt-BR">
+        <li><strong>Nada sai da sua casa.</strong> Os vídeos vão do computador para a TV pela sua rede. A única coisa que vai para a internet, e só se você escolher buscar capas no TMDB, é o nome do filme ou da série.</li>
+        <li><strong>Nada roda sozinho.</strong> O PipTV não inicia com o Windows e não fica escondido. Fechou a janela, desligou tudo.</li>
+        <li><strong>Seus arquivos originais nunca são alterados.</strong> A versão para a TV é uma cópia à parte, na pasta da biblioteca. E “remover” manda para a Lixeira do Windows.</li>
+      </ul>
+      <ul class="list yes" lang="en">
+        <li><strong>Nothing leaves your home.</strong> The videos go from the computer to the TV over your own network. The only thing that goes to the internet, and only if you choose to get posters from TMDB, is the name of the movie or series.</li>
+        <li><strong>Nothing runs by itself.</strong> PipTV does not start with Windows and does not stay hidden. Close the window and everything is off.</li>
+        <li><strong>Your original files are never changed.</strong> The version for the TV is a separate copy, in the library folder. And “remove” sends things to the Windows Recycle Bin.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="perguntas">
+  <div class="wrap">
+    <p class="eyebrow"><span lang="pt-BR">Perguntas comuns</span><span lang="en">Common questions</span></p>
+    <h2><span lang="pt-BR">Antes de começar</span><span lang="en">Before you start</span></h2>
+    <div class="faq">
+      <details>
+        <summary><span lang="pt-BR">Quanto custa?</span><span lang="en">How much does it cost?</span></summary>
+        <p lang="pt-BR">Nada. O PipTV é software livre, de código aberto (licença GPL-3).</p>
+        <p lang="en">Nothing. PipTV is free, open-source software (GPL-3 licence).</p>
+      </details>
+      <details>
+        <summary><span lang="pt-BR">Preciso deixar o computador ligado?</span><span lang="en">Do I have to leave the computer on?</span></summary>
+        <p lang="pt-BR">Sim, enquanto assiste: os vídeos ficam no computador. O PipTV não deixa o computador dormir no meio de um filme.</p>
+        <p lang="en">Yes, while you watch: the videos stay on the computer. PipTV does not let the computer fall asleep in the middle of a movie.</p>
+      </details>
+      <details>
+        <summary><span lang="pt-BR">O modo desenvolvedor estraga a TV?</span><span lang="en">Does developer mode harm the TV?</span></summary>
+        <p lang="pt-BR">Não. É um recurso da própria Roku e pode ser desligado na mesma tela em que foi ligado. Ele guarda um app por vez: se você instalar outro app de desenvolvedor, ele substitui o PipTV.</p>
+        <p lang="en">No. It is a feature of Roku itself and can be turned off on the same screen where it was turned on. It holds one app at a time: if you install another developer app, it replaces PipTV.</p>
+      </details>
+      <details>
+        <summary><span lang="pt-BR">Que vídeos posso usar?</span><span lang="en">Which videos can I use?</span></summary>
+        <p lang="pt-BR">Os seus: o que você gravou, guardou ou tem no computador. O PipTV não baixa nada e não vem com vídeo nenhum.</p>
+        <p lang="en">Your own: what you recorded, kept or have on your computer. PipTV downloads nothing and comes with no videos.</p>
+      </details>
+      <details>
+        <summary><span lang="pt-BR">Por que a legenda precisa ser “gravada” na imagem?</span><span lang="en">Why does the subtitle have to be “burned” into the picture?</span></summary>
+        <p lang="pt-BR">A Roku só sabe desenhar legendas simples. Legendas com letreiros, cores e posições viram bagunça nela; gravadas na imagem, ficam exatamente como foram feitas.</p>
+        <p lang="en">A Roku can only draw plain subtitles. Subtitles with signs, colours and positions turn into a mess on it; burned into the picture, they look exactly as they were made.</p>
+      </details>
+      <details>
+        <summary><span lang="pt-BR">Já tenho uma coleção organizada para Kodi ou Jellyfin. Serve?</span><span lang="en">I already keep a collection organised for Kodi or Jellyfin. Does it help?</span></summary>
+        <p lang="pt-BR">Serve. As capas, as imagens de fundo e os arquivos .nfo que ficam ao lado dos vídeos são aproveitados como estão.</p>
+        <p lang="en">It does. The posters, background pictures and .nfo files that sit next to the videos are used as they are.</p>
+      </details>
+      <details>
+        <summary><span lang="pt-BR">Funciona em outras TVs?</span><span lang="en">Does it work on other TVs?</span></summary>
+        <p lang="pt-BR">Por enquanto, só em Roku TV e aparelhos Roku. Outras TVs são uma ideia para o futuro, sem data.</p>
+        <p lang="en">For now, only on Roku TVs and Roku players. Other TVs are an idea for the future, with no date.</p>
+      </details>
+      <details>
+        <summary><span lang="pt-BR">E se eu precisar de ajuda?</span><span lang="en">What if I need help?</span></summary>
+        <p lang="pt-BR">O <a href="guia.pt-BR.md" data-path="docs/guia.pt-BR.md">guia</a> vai do zero até o primeiro vídeo na TV. E o PipTV gera um “relatório do problema” para você colar ao pedir ajuda: ele não leva nomes de vídeos, endereços, pastas nem senhas.</p>
+        <p lang="en">The <a href="guide.md" data-path="docs/guide.md">guide</a> goes from nothing to the first video on the TV. And PipTV makes a “problem report” for you to paste when asking for help: it carries no names of videos, addresses, folders or passwords.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <img src="img/logo_hd.png" width="168" height="44" alt="PipTV">
+    <div class="links">
+      <a lang="pt-BR" href="guia.pt-BR.md" data-path="docs/guia.pt-BR.md">Guia</a>
+      <a lang="en" href="guide.md" data-path="docs/guide.md">Guide</a>
+      <a data-path="" hidden><span lang="pt-BR">Código-fonte</span><span lang="en">Source code</span></a>
+      <a data-path="LICENSE" hidden><span lang="pt-BR">Licença</span><span lang="en">Licence</span></a>
+    </div>
+    <p lang="pt-BR">O PipTV é software livre, sob a licença GPL-3.0 ou posterior. As fontes Sora e Manrope são usadas sob a SIL Open Font License (<a href="fonts/OFL-Sora.txt">Sora</a>, <a href="fonts/OFL-Manrope.txt">Manrope</a>).</p>
+    <p lang="en">PipTV is free software, under the GPL-3.0-or-later licence. The Sora and Manrope fonts are used under the SIL Open Font License (<a href="fonts/OFL-Sora.txt">Sora</a>, <a href="fonts/OFL-Manrope.txt">Manrope</a>).</p>
+    <p lang="pt-BR">O PipTV é para os seus próprios vídeos. Este produto usa a API do TMDB, mas não é endossado nem certificado pelo TMDB. Roku é marca da Roku, Inc.; o PipTV não tem vínculo com a Roku.</p>
+    <p lang="en">PipTV is for your own videos. This product uses the TMDB API but is not endorsed or certified by TMDB. Roku is a trademark of Roku, Inc.; PipTV is not affiliated with Roku.</p>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var buttons = document.querySelectorAll('[data-language]');
+    for (var i = 0; i < buttons.length; i++) {
+      buttons[i].addEventListener('click', function () { window.setLanguage(this.getAttribute('data-language'), true); });
+    }
+    window.setLanguage(document.documentElement.getAttribute('data-lang'), false);
+    // Links into the repository (see REPOSITORY at the top of this file)
+    var repository = String(REPOSITORY || '').replace(/\/+$/, '');
+    if (!repository) return;
+    var links = document.querySelectorAll('a[data-path]');
+    for (var j = 0; j < links.length; j++) {
+      var path = links[j].getAttribute('data-path');
+      links[j].href = path ? repository + '/blob/HEAD/' + path : repository;
+      links[j].hidden = false;
+    }
+  })();
+</script>
+</body>
+</html>

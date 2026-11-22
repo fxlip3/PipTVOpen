@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Between the app and the computer: "looking for PipTV", "I did not find it" (and why), and typing the
+     computer's address by hand. It keeps looking by itself. -->
+<component name="Connect" extends="Group">
+  <interface>
+    <!-- "ativar" is what MainScene sets on whatever screen it shows -->
+    <field id="ativar" type="boolean" alwaysNotify="true" onChange="onActivate" />
+    <!-- out: the server's address, "http://1.2.3.4:8090/" -->
+    <field id="found" type="string" alwaysNotify="true" />
+  </interface>
+  <script type="text/brightscript" uri="util.brs" />
+  <script type="text/brightscript" uri="texts.brs" />
+  <script type="text/brightscript" uri="Connect.brs" />
+  <children>
+    <Rectangle width="1280" height="720" color="0x0A1012FF" />
+    <Poster uri="pkg:/images/vela_inicio.png" width="1280" height="720" />
+    <Poster uri="pkg:/images/logo_hd.png" translation="[40,30]" width="168" height="44" />
+
+    <Group id="message" translation="[133,150]">
+      <Label id="label" color="0x7FE0D6FF" />
+      <Label id="title" translation="[0,24]" width="1000" color="0xE8F1F2FF" />
+      <Label id="body" translation="[0,106]" width="880" wrap="true" lineSpacing="8" color="0xD5E2E4FF" />
+    </Group>
+    <Group id="buttons" translation="[133,500]">
+      <Poster id="b1back" uri="pkg:/images/ret.9.png" width="250" height="48" />
+      <Label id="b1" width="250" height="48" horizAlign="center" vertAlign="center" />
+      <Poster id="b2back" uri="pkg:/images/ret.9.png" translation="[264,0]" width="270" height="48" />
+      <Label id="b2" translation="[264,0]" width="270" height="48" horizAlign="center" vertAlign="center" />
+    </Group>
+
+    <Group id="pad" visible="false">
+      <Label id="padLabel" translation="[133,150]" color="0x7FE0D6FF" />
+      <Label id="padTitle" translation="[133,174]" width="600" color="0xE8F1F2FF" />
+      <Poster uri="pkg:/images/ret.9.png" translation="[133,264]" width="560" height="84" blendColor="0xE8F1F2FF" opacity="0.10" />
+      <Label id="typed" translation="[157,264]" width="520" height="84" vertAlign="center" color="0xFFFFFFFF" />
+      <Label id="padHint" translation="[133,370]" width="560" wrap="true" lineSpacing="6" color="0xA3B8BDFF" />
+      <Group id="keys" translation="[810,150]" />
+    </Group>
+
+    <Timer id="again" duration="6" repeat="true" />
+  </children>
+</component>
