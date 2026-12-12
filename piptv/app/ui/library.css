@@ -22,6 +22,8 @@ input.quiet:hover, input.quiet:focus { background: #0c1517; border-color: var(--
 .way.current { border-color: var(--accent); background: rgba(25, 181, 168, .08); }
 .pill { background: var(--accent-dark); color: #fff; border-radius: 20px; padding: 0 9px; font-size: 11px; font-weight: 800; line-height: 20px; }
 .notice { opacity: .8; font-size: 12px; }
+.tmdb-notice { display: flex; align-items: center; gap: 10px; }
+.tmdb-notice img { flex: none; height: 8px; width: auto; }
 
 /* the titles */
 .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 22px 18px; }

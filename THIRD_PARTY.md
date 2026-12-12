@@ -56,7 +56,9 @@ Copyright (C) 1997-2026 Jordan Russell, portions Copyright (C) 2000-2026 Martijn
 ## TMDB
 
 Posters, backdrops and overviews are optional and come from [TMDB](https://www.themoviedb.org) through the
-user's own API key. This product uses the TMDB API but is not endorsed or certified by TMDB.
+user's own API key. This product uses the TMDB API but is not endorsed or certified by TMDB. The TMDB logo
+(`piptv/app/ui/tmdb.svg`, from TMDB's logos page) is TMDB's, shown next to that notice for attribution as TMDB's
+terms ask.
 
 ## Roku
 

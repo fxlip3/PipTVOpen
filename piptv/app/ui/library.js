@@ -4,6 +4,11 @@
 
 Object.assign(S, { lib: null, title: null, titleId: null, libRev: null, frame: null, search: null, key: null, confirm: null, pic: null });
 
+// TMDB's terms: their logo next to the notice, and less prominent than PipTV's own
+function tmdbNotice() {
+  return `<p class="fine notice tmdb-notice"><img src="/tmdb.svg" alt="TMDB" width="64" height="8">${t('tmdb_notice')}</p>`;
+}
+
 async function getJson(route) {
   try {
     const answer = await fetch(route, { headers: { 'X-PipTV-Token': TOKEN } });
@@ -43,7 +48,7 @@ function coversHtml(d, first) {
     <span>${t('covers_' + choice + '_text')}</span>${extra || ''}</button>`;
   const key = `<span class="fine">${t(s.tmdb.has_key ? 'covers_key_saved' : 'covers_key_needed')}</span>`;
   const change = s.tmdb.has_key ? ` <button class="link" data-action="key-modal">${t('covers_key_change')}</button>` : '';
-  const notice = s.covers === 'tmdb' || s.tmdb.has_key ? `<p class="fine notice">${t('tmdb_notice')}</p>` : '';
+  const notice = s.covers === 'tmdb' || s.tmdb.has_key ? `${tmdbNotice()}` : '';
   const heading = first ? `<p class="big">${t('covers_question')}</p>` : `<h3>${t('covers_title')}</h3>`;
   return `<section class="card covers" id="covers">${heading}
     <div class="ways">${way('tmdb', key)}${way('manual')}${way('generic')}</div>
@@ -184,7 +189,7 @@ function libraryModalHtml(d) {
         <li>${t('key_step2')} <button class="link" data-action="link" data-name="tmdb_key">${t('key_open_api')}</button></li>
         <li>${t('key_step3')}</li></ol>
       <label>${t('key_field')}<input id="key-input" autocomplete="off" spellcheck="false" data-keep="1"></label>${status}
-      <p class="fine notice">${t('tmdb_notice')}</p>
+      ${tmdbNotice()}
       <div class="row end">${forget}<span class="grow"></span>${cancel}<button class="btn primary" data-action="key-save">${t('key_test')}</button></div></div>`;
   }
   if (S.modal === 'frame' && S.frame) {
@@ -216,7 +221,7 @@ function libraryModalHtml(d) {
         ${select('search-kind', '', q.kind, [['any', t('search_any')], ['movie', t('kind_movie')], ['tv', t('kind_series')]])}
         <button class="btn primary" data-action="search-go">${t('search_go')}</button></div>
       <label class="check"><input type="checkbox" data-change="search-replace"${q.replace ? ' checked' : ''}>${t('search_replace')}</label>
-      ${body}<p class="fine notice">${t('tmdb_notice')}</p>
+      ${body}${tmdbNotice()}
       <div class="row end"><button class="btn" data-action="modal-close">${t('close')}</button></div></div>`;
   }
   if (S.modal === 'confirm' && S.confirm) {
