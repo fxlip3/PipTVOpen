@@ -23,7 +23,8 @@ Ele também cuida bem de um caso que as ferramentas comuns resolvem mal: **anime
 imagem antes, com as fontes originais, numa qualidade [medida contra o original](docs/quality.md).
 
 > **Situação: primeira versão (0.3).** Funciona e é usado todo dia em casa, mas por enquanto só em um
-> computador e uma Roku TV. Veja o [Roteiro](#roteiro).
+> computador e uma Roku TV. Veja o [Roteiro](#roteiro). O app que o PipTV instala na TV tem um número de versão
+> próprio, que aparece na janela, junto da TV.
 
 ## Baixar e instalar
 

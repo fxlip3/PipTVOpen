@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: A security problem / Um problema de segurança
+    url: https://github.com/fxlip3/PipTVOpen/security/advisories/new
+    about: Report it privately, not in a public issue (see SECURITY.md). / Conte em particular, não num Issue público.
+  - name: Guide / Guia
+    url: https://github.com/fxlip3/PipTVOpen/blob/HEAD/docs/guide.md
+    about: From nothing to the first video on the TV. / Do zero ao primeiro vídeo na TV (em português, docs/guia.pt-BR.md).

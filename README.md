@@ -22,7 +22,8 @@ subtitles with signs and typesetting). The Roku cannot draw those, so PipTV burn
 beforehand, with the original fonts, at a quality [measured against the source](docs/quality.md).
 
 > **Status: first version (0.3).** It works and is used every day at home, but so far on one computer and one
-> Roku TV only. See the [Roadmap](#roadmap).
+> Roku TV only. See the [Roadmap](#roadmap). The TV app that PipTV installs has a version number of its own,
+> shown in the window next to the TV.
 
 ## Download and install
 

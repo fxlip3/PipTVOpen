@@ -1,7 +1,7 @@
 ---
 name: An idea / Uma ideia
 about: Something PipTV could do, or do in a simpler way
-labels: idea
+labels: enhancement
 ---
 
 <!-- English or Portuguese, as you prefer. / Em inglês ou português, como preferir. -->
