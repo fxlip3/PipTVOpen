@@ -10,13 +10,11 @@
 <link rel="icon" href="img/favicon.ico">
 <script>
   // =====================================================================================================
-  //  PLACEHOLDER: THE ADDRESS OF THE REPOSITORY.
-  //  The repository does not exist yet. When it does, put its address here (this is the only edit), e.g.
-  //      var REPOSITORY = 'https://github.com/someone/PipTV';
-  //  While it is empty, the "source code" links stay hidden and the guide links open the .md files that
-  //  sit next to this page. Once it is filled in, the guide links open the guide as GitHub shows it.
+  //  THE ADDRESS OF THE REPOSITORY. Every link into it (the code, the guides as GitHub shows them, the
+  //  download, the issues) is made from this one place (see the end of the page). Empty: those links stay
+  //  hidden and the guide links open the .md files next to this page.
   // =====================================================================================================
-  var REPOSITORY = '';
+  var REPOSITORY = 'https://github.com/fxlip3/PipTVOpen';
 
   // The language: what the visitor chose before, else the browser's language (Portuguese, or English for
   // everybody else). Without JavaScript the page is in Portuguese. "?lang=en" and "?lang=pt" also work.
@@ -229,14 +227,15 @@
       <p class="lead" lang="pt-BR">O PipTV mostra na Roku TV os vídeos que você guarda no PC, pela rede da sua casa, com capas, temporadas e “continuar assistindo”. Sem pen drive e sem cabo.</p>
       <p class="lead" lang="en">PipTV shows the videos you keep on your PC on a Roku TV, over your home network, with posters, seasons and “continue watching”. No USB stick and no cable.</p>
       <div class="row">
-        <a class="btn primary" href="#como-funciona"><span lang="pt-BR">Ver como funciona</span><span lang="en">See how it works</span></a>
+        <a class="btn primary" data-path="releases/latest" hidden><span lang="pt-BR">Baixar para Windows</span><span lang="en">Download for Windows</span></a>
+        <a class="btn" href="#como-funciona"><span lang="pt-BR">Ver como funciona</span><span lang="en">See how it works</span></a>
         <a class="btn" lang="pt-BR" href="guia.pt-BR.md" data-path="docs/guia.pt-BR.md">Ler o guia</a>
         <a class="btn" lang="en" href="guide.md" data-path="docs/guide.md">Read the guide</a>
         <a class="btn" data-path="" hidden><span lang="pt-BR">Código no GitHub</span><span lang="en">Source on GitHub</span></a>
       </div>
       <p class="pill"><i></i>
-        <span lang="pt-BR">Projeto no começo: hoje ainda é preciso ter o Python instalado. O instalador está sendo feito. <a href="#situacao">Veja a situação</a>.</span>
-        <span lang="en">Early days: today it still needs Python installed. An installer is being made. <a href="#situacao">See the status</a>.</span>
+        <span lang="pt-BR">Primeira versão: grátis e de código aberto, para Windows 10 e 11. <a href="#situacao">Veja a situação</a>.</span>
+        <span lang="en">First version: free and open source, for Windows 10 and 11. <a href="#situacao">See the status</a>.</span>
       </p>
     </div>
 
@@ -423,24 +422,24 @@
     <div>
       <p class="eyebrow"><span lang="pt-BR">Situação, sem enfeite</span><span lang="en">Status, honestly</span></p>
       <h2><span lang="pt-BR">Funciona, mas está no começo</span><span lang="en">It works, but these are early days</span></h2>
-      <p class="lead" lang="pt-BR">Melhor saber antes de tentar: hoje o PipTV ainda pede um pouco de paciência para instalar.</p>
-      <p class="lead" lang="en">Better to know before you try: today PipTV still takes some patience to install.</p>
+      <p class="lead" lang="pt-BR">Melhor saber antes de tentar: o PipTV é novo e foi feito para usar em casa.</p>
+      <p class="lead" lang="en">Better to know before you try: PipTV is new and was made for use at home.</p>
       <div class="row note">
-        <a class="btn" data-path="README.pt-BR.md" lang="pt-BR" hidden>Como instalar hoje</a>
-        <a class="btn" data-path="README.md" lang="en" hidden>How to install it today</a>
+        <a class="btn primary" data-path="releases/latest" hidden><span lang="pt-BR">Baixar o instalador</span><span lang="en">Download the installer</span></a>
+        <a class="btn" data-path="issues" hidden><span lang="pt-BR">Contar um problema</span><span lang="en">Report a problem</span></a>
       </div>
     </div>
     <div>
       <ul class="list now" lang="pt-BR">
         <li class="done">O conversor, a janela do programa e o app da TV funcionam.</li>
-        <li>Hoje <strong>ainda é preciso instalar o Python</strong> por conta própria. Um instalador, com tudo dentro, está sendo feito.</li>
+        <li>O instalador traz tudo o que é preciso, mas ainda <strong>não tem assinatura digital</strong>: o Windows avisa na primeira vez (clique em “Mais informações” e “Executar assim mesmo”).</li>
         <li>A conversão pela placa de vídeo foi testada com NVIDIA. Para placas <strong>AMD e Intel</strong> ela existe, mas ainda não foi testada em um computador de verdade. Sem placa, o processador faz o trabalho.</li>
         <li>O app rodou, até agora, em <strong>uma única Roku TV</strong>.</li>
         <li>Por enquanto é só Windows e só Roku. Outras TVs são, no máximo, uma ideia para o futuro.</li>
       </ul>
       <ul class="list now" lang="en">
         <li class="done">The converter, the program window and the TV app work.</li>
-        <li>Today <strong>you still have to install Python</strong> yourself. An installer, with everything inside, is being made.</li>
+        <li>The installer brings everything needed, but it <strong>has no digital signature yet</strong>: Windows warns the first time (click “More info” and “Run anyway”).</li>
         <li>Converting with the graphics card was tested with NVIDIA. For <strong>AMD and Intel</strong> cards it is there, but has not been tried on a real computer yet. With no card, the processor does the work.</li>
         <li>The app has run, so far, on <strong>one single Roku TV</strong>.</li>
         <li>For now it is Windows only and Roku only. Other TVs are, at most, an idea for the future.</li>
@@ -554,7 +553,8 @@
     var links = document.querySelectorAll('a[data-path]');
     for (var j = 0; j < links.length; j++) {
       var path = links[j].getAttribute('data-path');
-      links[j].href = path ? repository + '/blob/HEAD/' + path : repository;
+      var page = /^(releases|issues)\b/.test(path);         // pages of the repository, not files in it
+      links[j].href = !path ? repository : page ? repository + '/' + path : repository + '/blob/HEAD/' + path;
       links[j].hidden = false;
     }
   })();

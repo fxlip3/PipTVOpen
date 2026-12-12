@@ -22,10 +22,19 @@ Ele também cuida bem de um caso que as ferramentas comuns resolvem mal: **anime
 (legendas ASS com letreiros). A Roku não desenha esse tipo de legenda, então o PipTV grava a legenda na
 imagem antes, com as fontes originais, numa qualidade [medida contra o original](docs/quality.md).
 
-> **Situação: começo do desenvolvimento.** O conversor, o servidor, o app da Roku e a janela do programa
-> funcionam. Ainda falta, para ficar fácil para qualquer pessoa: o instalador. Veja o [Roteiro](#roteiro).
-> Hoje ainda é preciso instalar o Python por conta própria. O app da TV achar o computador sozinho já rodou
-> numa Roku TV de verdade.
+> **Situação: primeira versão (0.3).** Funciona e é usado todo dia em casa, mas por enquanto só em um
+> computador e uma Roku TV. Veja o [Roteiro](#roteiro).
+
+## Baixar e instalar
+
+1. Baixe o **PipTV-Setup** na [versão mais recente](https://github.com/fxlip3/PipTVOpen/releases/latest) (em "Assets").
+2. Abra o arquivo. O PipTV ainda não tem assinatura digital, então o Windows pode mostrar *"O Windows protegeu o
+   computador"*: clique em **Mais informações** e depois em **Executar assim mesmo**.
+3. Siga o instalador. Ele instala só para o seu usuário (sem senha de administrador), já traz tudo o que o PipTV
+   precisa (o FFmpeg também) e põe o **PipTV** no menu Iniciar.
+
+Depois siga o [guia](docs/guia.pt-BR.md): ele vai do zero até o primeiro vídeo na TV. Para tirar o PipTV do
+computador, use *Configurações > Aplicativos*, como qualquer programa; seus vídeos ficam onde estão.
 
 ## Como funciona
 
@@ -45,19 +54,10 @@ própria chave gratuita, com imagens e textos seus, ou sem nada (o PipTV usa qua
 
 ## Requisitos
 
-- Windows 10 ou 11 (outros sistemas não foram testados)
-- [Python 3.11+](https://www.python.org/downloads/) e [FFmpeg](https://ffmpeg.org) (`winget install Gyan.FFmpeg`)
-- Uma Roku TV ou aparelho Roku em [modo desenvolvedor](https://developer.roku.com/docs/developer-program/getting-started/developer-setup.md), na mesma rede do PC
+- Windows 10 ou 11, 64 bits (outros sistemas não foram testados)
+- Uma Roku TV ou aparelho Roku em [modo desenvolvedor](https://developer.roku.com/docs/developer-program/getting-started/developer-setup.md) (gratuito e oficial; o guia mostra como), na mesma rede do PC
 
-## Como usar hoje
-
-```powershell
-git clone <este repositório>
-cd PipTVOpen
-pip install -e .
-
-python -m piptv                                      # abre o programa (ou dê dois cliques em PipTV.pyw)
-```
+## Como usar
 
 Na janela: **Início** liga e desliga o PipTV, conecta a TV (um assistente acha a Roku na sua rede e instala o
 app nela) e confere a conexão quando algo não funciona, **Adicionar** recebe os vídeos que você arrasta, diz
@@ -65,20 +65,10 @@ em palavras simples o que será feito com cada um e põe tudo na biblioteca, **B
 na TV e deixa trocar nomes, resumos, capas, títulos de episódio e miniaturas (ou remover, para a Lixeira),
 **Ajustes** tem a pasta da biblioteca, o idioma e o jeito de conseguir as capas.
 
+Passo a passo, para quem nunca fez nada disso: o [guia](docs/guia.pt-BR.md).
+
 Se você já tem uma coleção organizada para Kodi ou Jellyfin, os arquivos `.nfo`, `poster.jpg` e `fanart.jpg`
-dela são aproveitados como estão.
-
-As mesmas coisas pela linha de comando:
-
-```powershell
-python -m piptv info                                 # onde o PipTV guarda os arquivos
-python -m piptv encoders                             # quais codificadores de vídeo funcionam neste PC
-python -m piptv convert "D:\Videos\Minha Série" --list   # mostra o que seria feito, sem converter
-python -m piptv convert "D:\Videos\Minha Série" --output "%USERPROFILE%\Videos\PipTV\Minha Série"
-python -m piptv serve                                # liga o servidor (Ctrl+C desliga)
-```
-
-Pastas da biblioteca:
+dela são aproveitados como estão. Pastas da biblioteca:
 
 ```
 Videos\PipTV\
@@ -94,19 +84,29 @@ Videos\PipTV\
    └─ fanart.jpg            opcional
 ```
 
-Passo a passo, para quem nunca fez nada disso: o [guia](docs/guia.pt-BR.md).
+## Rodar a partir do código
 
-Para pôr o app na TV, clique em **Conectar a TV** na tela Início: o assistente mostra como ativar o modo
-desenvolvedor, acha a TV, pede a senha de desenvolvedor e instala o app. Depois disso o app acha o computador
-sozinho toda vez (e diz o que fazer quando não acha). O mesmo pela linha de comando, com o endereço da TV e a
-senha de desenvolvedor no `config.json` (o lugar dele aparece em `python -m piptv info`):
-
-```json
-{ "roku": { "ip": "192.168.0.50", "password": "sua senha de desenvolvedor" } }
-```
+Para programadores. Precisa do [Python 3.11+](https://www.python.org/downloads/) e do [FFmpeg](https://ffmpeg.org)
+(`winget install Gyan.FFmpeg`).
 
 ```powershell
-python -m piptv roku install
+git clone https://github.com/fxlip3/PipTVOpen.git
+cd PipTVOpen
+pip install -e .
+
+python -m piptv                                      # abre o programa (ou dê dois cliques em PipTV.pyw)
+```
+
+As mesmas coisas pela linha de comando:
+
+```powershell
+python -m piptv info                                 # onde o PipTV guarda os arquivos
+python -m piptv encoders                             # quais codificadores de vídeo funcionam neste PC
+python -m piptv convert "D:\Videos\Minha Série" --list   # mostra o que seria feito, sem converter
+python -m piptv convert "D:\Videos\Minha Série" --output "%USERPROFILE%\Videos\PipTV\Minha Série"
+python -m piptv serve                                # liga o servidor (Ctrl+C desliga)
+python -m piptv roku install                         # põe o app na TV (endereço e senha de desenvolvedor
+                                                     # no config.json: "roku": {"ip", "password"})
 ```
 
 ## Roteiro
@@ -118,7 +118,8 @@ python -m piptv roku install
 - [x] Editor da biblioteca: capas, resumos e títulos de episódio sem mexer em arquivo
 - [x] Assistente da TV: achar a TV, instalar o app, conferir a conexão (firewall, rede "Pública", VPN)
 - [x] O app da TV acha o PC sozinho e explica o que está errado (rodou numa Roku TV)
-- [ ] Instalador com tudo dentro, em português e inglês
+- [x] Instalador com tudo dentro, em português e inglês
+- [ ] Assinatura digital do instalador (para o Windows parar de avisar)
 - [ ] Outras TVs: versão web e DLNA
 
 A conversão por placas AMD (AMF) e Intel (Quick Sync) está implementada e é detectada sozinha, mas ainda não

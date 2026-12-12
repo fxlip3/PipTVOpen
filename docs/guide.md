@@ -5,8 +5,8 @@
 PipTV shows the videos you keep on your computer on your Roku TV, with posters, seasons and "continue
 watching". This guide goes from nothing to the first video on the TV.
 
-> PipTV is at an early stage. Today it needs Python installed (see the [README](../README.md)); the one-click
-> installer does not exist yet.
+> PipTV is at an early stage: so far it has run on one computer and one Roku TV. If something does not work,
+> say so in [Issues](https://github.com/fxlip3/PipTVOpen/issues) (see [Asking for help](#asking-for-help)).
 
 ## What you need
 
@@ -16,6 +16,14 @@ watching". This guide goes from nothing to the first video on the TV.
 
 Nothing of PipTV runs hidden: it only works while its window is open and turned on. Close the window and
 everything is off.
+
+## Install PipTV on the computer
+
+1. Download **PipTV-Setup** from the [latest release](https://github.com/fxlip3/PipTVOpen/releases/latest) (under "Assets").
+2. Open it. PipTV has no digital signature yet, so Windows may say *"Windows protected your PC"*: click
+   **More info** and then **Run anyway**.
+3. Follow the installer. It installs for your user only (no administrator password) and brings everything PipTV
+   needs. At the end, open **PipTV** (it is also in the Start menu).
 
 ## 1. Connect the TV (only the first time)
 
@@ -80,8 +88,8 @@ screen while it is on.
 
 ## Asking for help
 
-In **Settings**, click **Copy the problem report** and paste the text when you ask for help. It carries no
-names of videos, addresses, folders or passwords.
+In **Settings**, click **Copy the problem report** and paste the text when you ask for help in
+[Issues](https://github.com/fxlip3/PipTVOpen/issues) (it needs a free GitHub account). It carries no names of videos, addresses, folders or passwords.
 
 ## Common questions
 

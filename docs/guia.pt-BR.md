@@ -5,8 +5,8 @@
 O PipTV mostra na sua TV Roku os vídeos que estão no seu computador, com capas, temporadas e "continuar
 assistindo". Este guia vai do zero até o primeiro vídeo na TV.
 
-> O PipTV ainda está no começo. Hoje ele precisa do Python instalado (veja o [README](../README.pt-BR.md));
-> o instalador de um clique ainda não existe.
+> O PipTV ainda está no começo: por enquanto rodou em um computador e uma Roku TV. Se algo não funcionar,
+> conte na página de problemas do projeto, [Issues](https://github.com/fxlip3/PipTVOpen/issues) (veja [Pedir ajuda](#pedir-ajuda)).
 
 ## O que você precisa
 
@@ -16,6 +16,14 @@ assistindo". Este guia vai do zero até o primeiro vídeo na TV.
 
 Nada do PipTV fica rodando escondido: ele só funciona enquanto a janela está aberta e ligada. Fechou a janela,
 desligou tudo.
+
+## Instalar o PipTV no computador
+
+1. Baixe o **PipTV-Setup** na [versão mais recente](https://github.com/fxlip3/PipTVOpen/releases/latest) (em "Assets").
+2. Abra o arquivo. O PipTV ainda não tem assinatura digital, então o Windows pode mostrar *"O Windows protegeu o
+   computador"*: clique em **Mais informações** e depois em **Executar assim mesmo**.
+3. Siga o instalador. Ele instala só para o seu usuário (não pede senha de administrador) e já traz tudo o que o
+   PipTV precisa. No fim, abra o **PipTV** (ele também fica no menu Iniciar).
 
 ## 1. Conectar a TV (só na primeira vez)
 
@@ -81,8 +89,9 @@ PipTV, quando ele está ligado.
 
 ## Pedir ajuda
 
-Em **Ajustes**, clique em **Copiar relatório do problema** e cole o texto ao pedir ajuda. Ele não leva nomes de
-vídeos, endereços, pastas nem senhas.
+Em **Ajustes**, clique em **Copiar relatório do problema** e cole o texto ao pedir ajuda em
+[Issues](https://github.com/fxlip3/PipTVOpen/issues), a página de problemas do projeto (é preciso uma conta gratuita no GitHub). Ele não leva nomes de vídeos, endereços, pastas nem
+senhas.
 
 ## Perguntas comuns
 
