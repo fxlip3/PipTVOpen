@@ -458,7 +458,7 @@ class Program:
             server = self.server
             port = server.port if server else int(self.cfg.get('port') or 8090)
             try:
-                messages = tv.install({'server': roku.server_url(tv, port)})
+                messages = tv.install({'server': roku.server_url(tv, port), 'key': config.tv_key()})
                 ok = any('success' in m.lower() for m in messages)
                 self.tv_message = {'code': 'installed' if ok else 'install_failed', 'detail': ' '.join(messages)}
             except PermissionError:

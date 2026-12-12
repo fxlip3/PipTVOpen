@@ -17,7 +17,7 @@ def fake(codec='h264', pix='yuv420p', width=1920, height=1080, level=41, transfe
     video = {'index': 0, 'codec_name': codec, 'pix_fmt': pix, 'width': width, 'height': height, 'level': level,
              'color_transfer': transfer, 'avg_frame_rate': '24/1'}
     audio = audio if audio is not None else [{'index': 1, 'codec_name': 'aac', 'channels': 2}]
-    item = MediaItem('X:/video.mkv', 1500.0, video, audio, [SubtitleOption('none', 'No subtitles'), *(subs or [])], 0)
+    item = MediaItem('X:/video.mkv', 1500.0, video, audio, [SubtitleOption('none', 'No subtitles'), *(subs or [])], [])
     item.choice = choice
     return item
 

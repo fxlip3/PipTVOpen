@@ -74,7 +74,7 @@ class MediaItem:
     video: dict
     audio: list
     subtitles: list
-    attachments: int
+    attachments: list          # stream numbers of the attached files (fonts)
     choice: str = 'none'
 
     @property
@@ -224,7 +224,7 @@ def probe(path: str, ffprobe: str, languages=('pt',)) -> MediaItem:
     # Commentary tracks are left out; if there is nothing but commentary, everything stays.
     no_commentary = [s for s in audio if not re.search(r'(?i)comment|coment', s.get('tags', {}).get('title', ''))]
     item = MediaItem(path, duration, video, no_commentary or audio, subtitles,
-                     sum(1 for s in streams if s.get('codec_type') == 'attachment'))
+                     [s['index'] for s in streams if s.get('codec_type') == 'attachment'])
     item.choice = choose_default(subtitles)
     return item
 
@@ -253,9 +253,13 @@ def _prepare_subtitle(item: MediaItem, option: SubtitleOption, tmp: str, ffmpeg:
     fonts = os.path.join(tmp, 'fonts')
     os.makedirs(fonts, exist_ok=True)
     if item.attachments:
+        # Each one under a name of ours, never the name written inside the file (it could point outside the
+        # folder). libass finds the fonts by what is inside them, so the names do not matter.
         # ffmpeg complains about the missing output, but extracts the attachments all the same.
-        ff.run([ffmpeg, '-hide_banner', '-y', '-dump_attachment:t', '', '-i', item.path,
-                '-t', '0', '-f', 'null', '-'], cwd=fonts)
+        dump = []
+        for index in item.attachments:
+            dump += [f'-dump_attachment:{int(index)}', f'font{int(index)}.ttf']
+        ff.run([ffmpeg, '-hide_banner', '-y', *dump, '-i', item.path, '-t', '0', '-f', 'null', '-'], cwd=fonts)
     if option.kind == 'image':
         return None
     if option.path:                                  # external file

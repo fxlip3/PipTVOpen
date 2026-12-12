@@ -100,12 +100,15 @@ sub aoCarregar()
     unica = temps.Count() < 2
     m.temps.visible = not unica
     m.tempsTitulo.visible = not unica
+    ' a fileira de episódios vai até a borda direita da tela (1280)
     if unica then
-        m.eps.translation = [93, 428]
-        m.top.findNode("epsTitulo").translation = [93, 392]
+        m.eps.translation = [56, 428]
+        m.eps.itemSize = [1224, 232]
+        m.top.findNode("epsTitulo").translation = [56, 392]
     else
-        m.eps.translation = [380, 428]
-        m.top.findNode("epsTitulo").translation = [380, 392]
+        m.eps.translation = [343, 428]
+        m.eps.itemSize = [937, 232]
+        m.top.findNode("epsTitulo").translation = [343, 392]
     end if
     mostrarTemporada(primeiraVez)
     ' só pega o foco se esta tela estiver à mostra (o usuário pode ter voltado antes de a resposta chegar)

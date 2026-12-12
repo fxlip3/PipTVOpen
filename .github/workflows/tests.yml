@@ -1,4 +1,4 @@
-# Runs the tests on every change. (Written before the repository was on GitHub: not run there yet.)
+# Runs the tests on every change (Windows, ffmpeg from Chocolatey; the window tests are skipped: no Playwright browser).
 name: tests
 
 on:

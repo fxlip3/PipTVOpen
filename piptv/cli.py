@@ -224,10 +224,11 @@ def cmd_roku(a):
     roku = roku_mod.Roku(tv['ip'], tv.get('user', 'rokudev'), tv.get('password', ''))
     if a.action == 'install':
         st = client.state()
-        app_config = {'server': roku_mod.server_url(roku, st.get('port') or cfg.get('port', 8090))}
+        app_config = {'server': roku_mod.server_url(roku, st.get('port') or cfg.get('port', 8090)),
+                      'key': config.tv_key()}
         if a.video:
             app_config['video'] = roku_mod.quote_video(a.video)
-        print(f"Server address in the app: {app_config['server']}")
+        print(f"Server address in the app: {app_config['server']} (and the TV password)")
         try:
             messages = roku.install(app_config)
         except PermissionError:

@@ -11,10 +11,13 @@ BACKGROUND = (10, 16, 18)
 
 
 def screen_gradient(name, strong):
-    """Darken the left and the bottom of the backdrop, so the text over it stays readable."""
+    """Darken the left and the bottom of the backdrop, so the text over it stays readable.
+
+    The left shade is light and ends past the middle: the backdrop shows across the whole screen.
+    """
     w, h = 1280, 720
-    left = [(0.0, 1.0), (0.28 if not strong else 0.34, 0.93 if not strong else 0.95),
-            (0.58 if not strong else 0.64, 0.45 if not strong else 0.5), (1.0, 0.08 if not strong else 0.15)]
+    left = [(0.0, 0.9 if not strong else 0.92), (0.32 if not strong else 0.36, 0.55 if not strong else 0.62),
+            (0.62 if not strong else 0.68, 0.0 if not strong else 0.1), (1.0, 0.0 if not strong else 0.05)]
     bottom = [(0.0, 1.0), (0.06 if not strong else 0.30, 1.0), (0.38 if not strong else 0.48, 0.75 if not strong else 0.7),
               (0.66 if not strong else 0.72, 0.0), (1.0, 0.0)]
 

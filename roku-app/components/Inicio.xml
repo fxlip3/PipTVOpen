@@ -14,10 +14,10 @@
     <Poster id="fundoA" width="1280" height="720" loadWidth="1280" loadHeight="720" />
     <Poster id="fundoB" width="1280" height="720" loadWidth="1280" loadHeight="720" opacity="0" />
     <Poster uri="pkg:/images/vela_inicio.png" width="1280" height="720" />
-    <Poster uri="pkg:/images/logo_hd.png" translation="[40,30]" width="168" height="44" />
-    <Label id="relogio" translation="[1040,40]" width="200" horizAlign="right" color="0xA3B8BDFF" />
+    <Poster uri="pkg:/images/logo_hd.png" translation="[56,30]" width="168" height="44" />
+    <Label id="relogio" translation="[1024,40]" width="200" horizAlign="right" color="0xA3B8BDFF" />
 
-    <Group id="info" translation="[133,92]">
+    <Group id="info" translation="[56,92]">
       <Label id="rotulo" color="0x7FE0D6FF" />
       <Label id="titulo" translation="[0,20]" width="980" color="0xE8F1F2FF" />
       <Label id="meta" translation="[0,98]" width="900" color="0xA3B8BDFF" />
@@ -25,20 +25,20 @@
       <Label id="extra" translation="[0,214]" width="900" color="0x7FE0D6FF" />
     </Group>
 
-    <Group id="botoes" translation="[133,342]">
+    <Group id="botoes" translation="[56,342]">
       <Poster id="b1fundo" uri="pkg:/images/ret.9.png" width="250" height="48" />
       <Label id="b1" width="250" height="48" horizAlign="center" vertAlign="center" />
       <Poster id="b2fundo" uri="pkg:/images/ret.9.png" translation="[264,0]" width="210" height="48" />
       <Label id="b2" translation="[264,0]" width="210" height="48" horizAlign="center" vertAlign="center" />
     </Group>
 
-    <RowList id="linhas" translation="[133,428]" itemComponentName="CardItem" numRows="2"
-      itemSize="[1147,296]" rowItemSize="[[160,240]]" rowItemSpacing="[[18,0]]"
+    <RowList id="linhas" translation="[56,428]" itemComponentName="CardItem" numRows="2"
+      itemSize="[1224,296]" rowItemSize="[[160,240]]" rowItemSpacing="[[18,0]]"
       showRowLabel="[true]" rowLabelOffset="[[0,10]]" rowLabelColor="0xE8F1F2FF"
       focusBitmapUri="pkg:/images/foco.9.png" drawFocusFeedback="true"
       rowFocusAnimationStyle="floatingFocus" vertFocusAnimationStyle="fixedFocus" />
 
-    <Label id="aviso" translation="[133,470]" width="900" wrap="true" color="0xE8F1F2FF" visible="false" />
+    <Label id="aviso" translation="[56,470]" width="900" wrap="true" color="0xE8F1F2FF" visible="false" />
 
     <Timer id="atraso" duration="0.22" />
     <Timer id="tique" duration="20" repeat="true" />

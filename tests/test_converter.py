@@ -81,7 +81,7 @@ def test_the_cpu_encoder_really_works(tools):
 def test_probe_of_a_styled_anime_episode(tools, media):
     item = converter.probe(str(media / 'anime.mkv'), tools[1], ['pt'])
     assert item.video_summary().endswith('10-bit H264')
-    assert len(item.audio) == 2 and item.attachments == 0
+    assert len(item.audio) == 2 and item.attachments == []
     option = item.option()
     assert option.kind == 'ass' and option.preferred and option.language == 'por'
     options = converter.Options(str(media))
@@ -89,6 +89,27 @@ def test_probe_of_a_styled_anime_episode(tools, media):
     assert not converter.video_compatible(item, options)            # 10-bit: the Roku cannot play it
     assert converter.output_container(item) == 'mkv'                # two audio tracks
     assert converter.output_path(item, str(media)).endswith('anime [TV].mkv')
+
+
+def test_attached_fonts_are_saved_under_names_of_ours(tools, media, tmp_path):
+    """The name written inside the MKV could point outside the folder: it is never used."""
+    font = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'roku-app', 'fonts',
+                        'Manrope-Bold.ttf')
+    video = tmp_path / 'with fonts.mkv'
+    r = subprocess.run([tools[0], '-v', 'error', '-y', '-i', str(media / 'anime.mkv'), '-map', '0', '-c', 'copy',
+                        '-attach', font, '-metadata:s:t', 'mimetype=font/ttf',
+                        '-metadata:s:t', 'filename=..' + chr(92) + '..' + chr(92) + 'escaped.ttf', str(video)],
+                       capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    item = converter.probe(str(video), tools[1], ['pt'])
+    assert len(item.attachments) == 1
+    work = tmp_path / 'work'
+    work.mkdir()
+    converter._prepare_subtitle(item, item.option(), str(work), tools[0])
+    fonts = os.listdir(work / 'fonts')
+    assert fonts == [f'font{item.attachments[0]}.ttf']
+    assert os.path.getsize(work / 'fonts' / fonts[0]) == os.path.getsize(font)
+    assert not any(p.name == 'escaped.ttf' for p in tmp_path.rglob('*'))
 
 
 def test_probe_prefers_the_external_subtitle_in_the_users_language(tools, media):

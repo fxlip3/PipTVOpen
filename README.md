@@ -5,9 +5,10 @@
 PipTV takes the videos you have on your PC, prepares them so the TV can play them directly, and shows them
 on a Roku TV with posters, seasons, "continue watching", "skip intro" and "next episode".
 
-**Why it exists.** A Roku TV is not always easy to send things to. There is not always a USB stick around, sometimes
-you want to watch something that is not on any streaming service, and often there is no HDMI socket near the TV or
-no cable long enough to reach the PC. So PipTV shows on the TV what is on your computer, over your home network.
+**Why it exists.** I made PipTV because I wanted to watch the videos on my computer on my TV, and that was harder
+than it should be. A Roku TV is not easy to send things to, there was never a USB stick around, some of what I wanted
+to watch was not on any streaming service, and no HDMI cable reached from the PC to the TV. I got excited about the
+idea and ended up building the whole thing, to use at home. It is here in case it is useful to someone else.
 More about it, in plain words: the [project page](docs/index.html).
 
 <p align="center">
@@ -17,7 +18,7 @@ More about it, in plain words: the [project page](docs/index.html).
   <br><sub>The program window, with sample videos (the titles and posters are made up).</sub>
 </p>
 
-It was built for one case the usual tools handle badly: **anime and films with styled subtitles** (ASS
+It also takes good care of a case the usual tools handle badly: **anime and films with styled subtitles** (ASS
 subtitles with signs and typesetting). The Roku cannot draw those, so PipTV burns them into the picture
 beforehand, with the original fonts, at a quality [measured against the source](docs/quality.md).
 
@@ -33,7 +34,9 @@ beforehand, with the original fonts, at a quality [measured against the source](
    - styled or image subtitles → burned into the picture; plain subtitles → kept separate, on/off on the TV;
    - more than one audio track → all kept, switchable on the TV.
 2. **Turn it on.** A small server on your PC hands the catalogue and the files to the TV. It only runs while
-   you leave it on: nothing is installed as a service and nothing starts with the computer.
+   you leave it on: nothing is installed as a service and nothing starts with the computer. Only the TV app that
+   your PipTV installed can see the library: PipTV makes a password of its own and puts it inside the app, so
+   nobody types anything, and other devices on the network get nothing.
 3. **Watch.** Open the PipTV app on the TV.
 
 Posters and overviews are up to you, three ways: from [TMDB](https://www.themoviedb.org) with your own free

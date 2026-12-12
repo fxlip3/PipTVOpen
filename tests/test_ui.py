@@ -142,7 +142,7 @@ def test_connecting_a_tv_from_start_to_finish(page, program, found_tv):
     page.wait_for_selector('#wiz-done', timeout=30000)
     assert 'O PipTV abriu na TV' in page.inner_text('#wiz-done')
     assert program.server is not None and found_tv.dev_app == ('PipTV', roku.app_version())
-    assert found_tv.config == {'server': f'http://127.0.0.1:{program.server.port}/'}
+    assert found_tv.config == {'server': f'http://127.0.0.1:{program.server.port}/', 'key': config.tv_key()}
     page.click('.wizard .btn.primary')
     page.wait_for_function("document.querySelector('#card-tv').textContent.includes('O app PipTV está aberto na TV')", timeout=20000)
     assert 'TV da Sala: ligada' in page.inner_text('#card-tv') and page.locator('#tv-update').count() == 0
@@ -260,6 +260,25 @@ def test_checking_the_connection_from_the_window(page, program, monkeypatch):
     page.click('[data-action=diag-run]')
     page.wait_for_selector('#finding-firewall_off')
     assert page.inner_text('#diag-summary') == 'Não encontrei nenhum problema.'
+
+
+def test_the_page_keeps_its_own_rules(browser, control):
+    """The window's Content-Security-Policy is on: going through every screen breaks none of its rules."""
+    context = browser.new_context(viewport={'width': 1164, 'height': 741})
+    tab = context.new_page()
+    problems = []
+    tab.on('console', lambda m: problems.append(m.text) if m.type == 'error' else None)
+    tab.on('pageerror', lambda e: problems.append(str(e)))
+    tab.goto(control.url)
+    tab.wait_for_selector('#power')
+    names = sorted({tab.locator('#side [data-action=view]').nth(i).get_attribute('data-view')
+                    for i in range(tab.locator('#side [data-action=view]').count())})
+    assert len(names) >= 3
+    for name in names:
+        tab.click(f'#side [data-action=view][data-view="{name}"]')
+        tab.wait_for_timeout(400)
+    assert problems == []
+    context.close()
 
 
 def test_a_page_without_the_secret_gets_nothing(browser, control):

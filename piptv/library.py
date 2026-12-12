@@ -9,6 +9,7 @@ of the video itself is used.
 """
 import hashlib
 import json
+import math
 import os
 import re
 import subprocess
@@ -92,7 +93,8 @@ class Library:
         self.images = {}       # key -> ('file', path, 0) | ('frame', video, fraction)
         self._image_locks = {}
         self.probes = config.read_json(paths.probe_cache_file())
-        self.progress = {k: _progress_entry(v) for k, v in config.read_json(paths.progress_file()).items()}
+        saved = {k: _progress_entry(v) for k, v in config.read_json(paths.progress_file()).items()}
+        self.progress = {k: v for k, v in saved.items() if v is not None}
         self._tools = None
 
     def _ffmpeg(self):
@@ -339,9 +341,12 @@ class Library:
         ep = self.episodes.get(ep_id)
         if not ep:
             return False
+        position = _seconds(position)                       # ValueError for NaN, infinity, negative
+        duration = _seconds(duration) if duration else float(ep['duration'] or 0)
+        if duration > 0:
+            position = min(position, duration)
         with self.lock:
-            self.progress[ep_id] = {'position': round(float(position), 1),
-                                    'duration': round(float(duration or ep['duration']), 1),
+            self.progress[ep_id] = {'position': round(position, 1), 'duration': round(duration, 1),
                                     'when': int(time.time())}
             config.write_json(paths.progress_file(), self.progress)
         return True
@@ -467,8 +472,26 @@ class Library:
             return None
 
 
+def _seconds(value) -> float:
+    """A time in seconds sent from outside: a plain number, not NaN, infinity or negative (ValueError)."""
+    if isinstance(value, bool):
+        raise ValueError('not a number of seconds')
+    seconds = float(value)
+    if not math.isfinite(seconds) or seconds < 0:
+        raise ValueError('not a number of seconds')
+    return seconds
+
+
 def _progress_entry(entry):
-    """Progress saved before the project was published used pos/dur/quando."""
+    """Progress saved before the project was published used pos/dur/quando. None for an entry that is not usable
+    (NaN or infinity would make every answer to the TV invalid JSON)."""
     if isinstance(entry, dict) and 'position' not in entry and 'pos' in entry:
-        return {'position': entry.get('pos', 0), 'duration': entry.get('dur', 0), 'when': entry.get('quando', 0)}
+        entry = {'position': entry.get('pos', 0), 'duration': entry.get('dur', 0), 'when': entry.get('quando', 0)}
+    if not isinstance(entry, dict):
+        return None
+    try:
+        _seconds(entry.get('position', 0))
+        _seconds(entry.get('duration', 0) or 0)
+    except (TypeError, ValueError):
+        return None
     return entry

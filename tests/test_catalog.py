@@ -245,6 +245,21 @@ def test_a_file_in_use_is_tried_again_and_then_reported(lib, monkeypatch):
     assert by_name(catalog, 'Movie') and any('could not remove' in line for line in program.log_lines)
 
 
+def test_saying_no_to_deleting_for_good_is_asked_once(lib, monkeypatch):
+    """No Recycle Bin there (a network folder): Windows asks; after a no, nothing is removed and nothing is asked again."""
+    from piptv import trash
+    program, catalog = lib
+    asked = []
+
+    def no(paths):
+        asked.append(list(paths))
+        raise trash.Cancelled('no')
+
+    monkeypatch.setattr(trash, 'send_to_trash', no)
+    assert not catalog.remove(by_name(catalog, 'Movie')['id'])
+    assert len(asked) == 1 and by_name(catalog, 'Movie')
+
+
 # ---------------------------------------------------------------- TMDB
 
 def test_checking_a_key(fake_tmdb, monkeypatch):

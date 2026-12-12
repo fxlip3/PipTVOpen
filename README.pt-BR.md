@@ -5,10 +5,11 @@
 O PipTV pega os vídeos que estão no seu PC, prepara para a TV tocar direto e mostra tudo numa Roku TV com
 capas, temporadas, "continuar assistindo", "pular abertura" e "próximo episódio".
 
-**Por que ele existe.** Uma Roku TV nem sempre facilita na hora de receber um vídeo. Nem sempre tem um pen drive por
-perto, às vezes você quer ver algo que não está em nenhum streaming, e muitas vezes não há uma entrada HDMI perto da
-TV ou um cabo comprido o bastante para chegar até o PC. Então o PipTV mostra na TV o que está no seu computador, pela
-rede da sua casa. Mais sobre ele, em palavras simples: a [página do projeto](docs/index.html).
+**Por que ele existe.** Eu fiz o PipTV porque queria assistir na minha TV os vídeos do meu computador, e isso era
+mais difícil do que deveria. Mandar um vídeo para uma Roku TV não é simples, nunca tinha um pen drive por perto,
+algumas coisas que eu queria ver não estavam em nenhum streaming, e nenhum cabo HDMI chegava do PC até a TV. Me
+empolguei com a ideia e acabei criando a solução inteira, para usar em casa. Ela está aqui caso seja útil para mais
+alguém. Mais sobre ele, em palavras simples: a [página do projeto](docs/index.html).
 
 <p align="center">
   <a href="docs/img/home.pt.png"><img src="docs/img/home.pt.png" width="32%" alt="Início: o PipTV ligado, com a biblioteca e a TV conectada"></a>
@@ -17,7 +18,7 @@ rede da sua casa. Mais sobre ele, em palavras simples: a [página do projeto](do
   <br><sub>A janela do programa, com vídeos de exemplo (os títulos e as capas são inventados).</sub>
 </p>
 
-Ele nasceu para um caso que as ferramentas comuns resolvem mal: **anime e filmes com legenda estilizada**
+Ele também cuida bem de um caso que as ferramentas comuns resolvem mal: **anime e filmes com legenda estilizada**
 (legendas ASS com letreiros). A Roku não desenha esse tipo de legenda, então o PipTV grava a legenda na
 imagem antes, com as fontes originais, numa qualidade [medida contra o original](docs/quality.md).
 
@@ -34,7 +35,9 @@ imagem antes, com as fontes originais, numa qualidade [medida contra o original]
    - legenda estilizada ou de imagem → gravada na imagem; legenda simples → fica separada, liga e desliga na TV;
    - mais de um áudio → todos ficam, e dá para trocar na TV.
 2. **Ligar.** Um servidor pequeno no PC entrega o catálogo e os arquivos para a TV. Ele só roda enquanto você
-   deixar ligado: nada vira serviço e nada inicia junto com o computador.
+   deixar ligado: nada vira serviço e nada inicia junto com o computador. Só o app da TV instalado pelo seu PipTV
+   consegue ver a biblioteca: o PipTV cria uma senha própria e coloca dentro do app, então ninguém digita nada, e
+   os outros aparelhos da rede não veem nada.
 3. **Assistir.** Abra o app PipTV na TV.
 
 Capas e resumos ficam por sua conta, de três jeitos: pelo [TMDB](https://www.themoviedb.org) com a sua

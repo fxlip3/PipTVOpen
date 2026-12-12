@@ -14,32 +14,32 @@
     <Rectangle width="1280" height="720" color="0x0A1012FF" />
     <Poster id="fundo" width="1280" height="720" loadWidth="1280" loadHeight="720" />
     <Poster uri="pkg:/images/vela_serie.png" width="1280" height="720" />
-    <Poster uri="pkg:/images/logo_hd.png" translation="[1072,30]" width="168" height="44" />
-    <Label id="dica" translation="[93,38]" color="0xA3B8BDFF" />
+    <Poster uri="pkg:/images/logo_hd.png" translation="[1056,30]" width="168" height="44" />
+    <Label id="dica" translation="[56,38]" color="0xA3B8BDFF" />
 
-    <Group translation="[93,74]">
+    <Group translation="[56,74]">
       <Label id="rotulo" color="0x7FE0D6FF" />
       <Label id="titulo" translation="[0,20]" width="1000" color="0xE8F1F2FF" />
       <Label id="meta" translation="[0,98]" width="1000" color="0xA3B8BDFF" />
       <Label id="resumo" translation="[0,130]" width="660" wrap="true" maxLines="3" lineSpacing="3" color="0xD5E2E4FF" />
     </Group>
 
-    <Group id="botoes" translation="[93,302]">
+    <Group id="botoes" translation="[56,302]">
       <Poster id="b1fundo" uri="pkg:/images/ret.9.png" width="250" height="48" />
       <Label id="b1" width="250" height="48" horizAlign="center" vertAlign="center" />
       <Poster id="b2fundo" uri="pkg:/images/ret.9.png" translation="[264,0]" width="170" height="48" />
       <Label id="b2" translation="[264,0]" width="170" height="48" horizAlign="center" vertAlign="center" />
     </Group>
 
-    <Label id="tempsTitulo" translation="[93,392]" color="0xA3B8BDFF" />
-    <LabelList id="temps" translation="[93,422]" itemSize="[250,38]" itemSpacing="[0,4]" numRows="7"
+    <Label id="tempsTitulo" translation="[56,392]" color="0xA3B8BDFF" />
+    <LabelList id="temps" translation="[56,422]" itemSize="[250,38]" itemSpacing="[0,4]" numRows="7"
       color="0xA3B8BDFF" focusedColor="0x061012FF"
       focusBitmapUri="pkg:/images/ret.9.png" focusFootprintBitmapUri="pkg:/images/pegada.9.png"
       vertFocusAnimationStyle="floatingFocus" textHorizAlign="left" />
 
-    <Label id="epsTitulo" translation="[380,392]" color="0xA3B8BDFF" />
-    <RowList id="eps" translation="[380,428]" itemComponentName="EpItem" numRows="1"
-      itemSize="[900,232]" rowItemSize="[[266,212]]" rowItemSpacing="[[20,0]]"
+    <Label id="epsTitulo" translation="[343,392]" color="0xA3B8BDFF" />
+    <RowList id="eps" translation="[343,428]" itemComponentName="EpItem" numRows="1"
+      itemSize="[937,232]" rowItemSize="[[266,212]]" rowItemSpacing="[[20,0]]"
       showRowLabel="[false]" drawFocusFeedback="false"
       rowFocusAnimationStyle="floatingFocus" />
   </children>

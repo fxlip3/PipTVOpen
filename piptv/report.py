@@ -18,6 +18,7 @@ SAFE_LINES = re.compile(r'^\d\d:\d\d:\d\d (\[|PipTV is|could not|TMDB not availa
 
 def scrub(text: str) -> str:
     """The same text without addresses and without folders."""
+    text = re.sub(r'/k/[^/\s"]+', '/k/***', text)                            # the TV password, if any
     text = re.sub(r'(?:[A-Za-z]:[\\/]|\\\\)[^\n]*', '<path>', text)          # a Windows path: the rest of the line
                                                                               # (a name may have quotes: "Ana's Birthday")
     text = re.sub(r'\b\d{1,3}(?:\.\d{1,3}){3}\b', '<address>', text)

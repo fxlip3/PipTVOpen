@@ -6,6 +6,10 @@
 '   3. a shout to everybody on the network ("PIPTV?", UDP broadcast, port 8090): the computer answers on
 '      which port its server is, and its address is where the answer came from.
 ' Whatever is heard by UDP is confirmed over HTTP, because HTTP is what the app is going to use.
+'
+' The TV password (pkg:/config.json "key", put there by the computer's "Update the app on the TV") goes first in
+' every address: http://computer:port/k/<password>/. The address found keeps it, so every request of the app
+' (pictures and videos too) carries it without anybody typing anything.
 
 sub init()
     m.top.functionName = "findServer"
@@ -22,6 +26,7 @@ sub findServer()
     end if
 
     port = CreateObject("roMessagePort")
+    m.key = packageValue("key")
     m.asked = {}        ' request id -> the address it is trying
     m.requests = []     ' a request that is let go of is cancelled: keep them until the end
     udp = invalid
@@ -72,10 +77,12 @@ end function
 
 ' ---------------------------------------------------------------- asking an address over HTTP
 
-sub probe(address as String, port as Object)
+sub probe(typed as String, port as Object)
+    address = withKey(typed)
     if address = "" or m.asked.DoesExist(address) then return
     request = CreateObject("roUrlTransfer")
     request.SetMessagePort(port)
+    request.RetainBodyOnError(true)     ' a "wrong password" answer still says it came from a PipTV
     request.SetUrl(address + "api")
     request.AddHeader("X-PipTV-App", CreateObject("roAppInfo").GetVersion())
     if request.AsyncGetToString() then
@@ -90,19 +97,36 @@ end sub
 function goodAnswer(msg as Object) as String
     id = msg.GetSourceIdentity().toStr()
     if not m.asked.DoesExist(id) then return ""
-    if msg.GetResponseCode() <> 200 then return ""
     data = ParseJson(msg.GetString())
     if type(data) <> "roAssociativeArray" then return ""
     if not data.DoesExist("piptv") then return ""
+    if msg.GetResponseCode() = 403 then
+        ' a PipTV, but the password is not its own: this app was installed by another computer
+        if data.DoesExist("error") then
+            if GetInterface(data.error, "ifString") <> invalid then
+                if data.error = "key" then m.top.reason = "key"
+            end if
+        end if
+        return ""
+    end if
+    if msg.GetResponseCode() <> 200 then return ""
     level = 0
     if data.DoesExist("api") then
         if GetInterface(data.api, "ifInt") <> invalid then level = data.api
     end if
-    if level < 1 then
-        m.top.reason = "old_pc"         ' a PipTV on the computer from before this app existed
+    if level < 2 then
+        m.top.reason = "old_pc"         ' a PipTV on the computer from before this app (level 2: the password)
         return ""
-    else if level > 1 then
+    else if level > 2 then
         m.top.reason = "old_app"        ' the computer's PipTV is newer than this app understands
+        return ""
+    end if
+    sent = false                        ' did the password reach it? (not when the package has none)
+    if data.DoesExist("key") then
+        if GetInterface(data.key, "ifBoolean") <> invalid then sent = data.key
+    end if
+    if not sent then
+        m.top.reason = "key"
         return ""
     end if
     return m.asked[id]
@@ -167,11 +191,26 @@ sub remember(address as String)
 end sub
 
 function packageAddress() as String
+    return packageValue("server")
+end function
+
+' A text the computer wrote into pkg:/config.json when it installed the app ("server", "key"), or "".
+function packageValue(name as String) as String
     text = ReadAsciiFile("pkg:/config.json")
     if text = "" then return ""
     data = ParseJson(text)
     if type(data) <> "roAssociativeArray" then return ""
-    if not data.DoesExist("server") then return ""
-    if GetInterface(data.server, "ifString") = invalid then return ""
-    return data.server
+    if not data.DoesExist(name) then return ""
+    if GetInterface(data[name], "ifString") = invalid then return ""
+    return data[name]
+end function
+
+' http://computer:port/ -> http://computer:port/k/<password>/ (an address saved before keeps only its start).
+function withKey(address as String) as String
+    if address = "" then return ""
+    cut = Instr(1, address, "/k/")       ' 1 = the first letter; 0 = not there
+    if cut > 0 then address = Left(address, cut)
+    if Right(address, 1) <> "/" then address = address + "/"
+    if m.key = "" then return address
+    return address + "k/" + m.key + "/"
 end function

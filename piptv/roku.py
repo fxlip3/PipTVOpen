@@ -394,7 +394,7 @@ def discover(wait: float = 2.5, hosts=None, port: int | None = None, ssdp=SSDP, 
 
 
 def build_package(app_dir: str, app_config: dict) -> bytes:
-    """Zip of the Roku app with config.json (the server's address) inside."""
+    """Zip of the Roku app with config.json (the server's address and the TV password) inside."""
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, 'w', zipfile.ZIP_DEFLATED) as z:
         for root, _, files in os.walk(app_dir):

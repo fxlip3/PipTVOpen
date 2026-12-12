@@ -245,6 +245,8 @@ class Catalog:
             try:
                 trash.send_to_trash(paths)
                 return True
+            except trash.Cancelled:
+                return False                        # asked once, the answer was no: do not ask again
             except OSError as exc:
                 if time.time() >= deadline:
                     self.program.log(f'could not remove: {exc}')

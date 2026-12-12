@@ -181,7 +181,7 @@ def test_only_requests_addressed_by_ip_are_answered(tmp_path):
         try:
             def ask(host, method='GET', body=None, length=None):
                 c = http.client.HTTPConnection('127.0.0.1', srv.port, timeout=5)
-                c.putrequest(method, '/api/home', skip_host=True)
+                c.putrequest(method, f'/k/{srv.key}/api/home', skip_host=True)
                 c.putheader('Host', host)
                 if body is not None or length is not None:
                     c.putheader('Content-Length', str(len(body) if length is None else length))

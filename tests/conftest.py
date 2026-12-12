@@ -308,7 +308,9 @@ def browser():
 
 @pytest.fixture
 def page(browser, control):
-    context = browser.new_context(viewport={'width': 1164, 'height': 741})
+    # bypass_csp: the page forbids running text as code, and so does Playwright's wait_for_function(text);
+    # test_the_page_keeps_its_own_rules checks the page with the rule on
+    context = browser.new_context(viewport={'width': 1164, 'height': 741}, bypass_csp=True)
     tab = context.new_page()
     tab.problems = []
     tab.on('console', lambda m: tab.problems.append(f"{m.text} [{(m.location or {}).get('url', '')}]")

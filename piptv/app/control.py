@@ -19,6 +19,7 @@ from .. import paths
 from ..server import TOKEN_HEADER, is_direct_address
 
 UI = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ui')
+MAX_BODY = 1 << 20       # the window only sends small JSON (paths, names, settings)
 TYPES = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
          '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.ttf': 'font/ttf', '.svg': 'image/svg+xml'}
 
@@ -161,13 +162,20 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if not self._addressed_right():
             self.close_connection = True
             return
-        length = int(self.headers.get('Content-Length') or 0)
-        raw = self.rfile.read(length) if length else b''
         route = urllib.parse.urlsplit(self.path).path
         if not route.startswith('/api/') or not self._authorized():
+            self.close_connection = True            # the body was not read: do not reuse the connection
             if not route.startswith('/api/'):
                 self._json({'ok': False, 'error': 'not found'}, 404)
             return
+        try:
+            length = int(self.headers.get('Content-Length') or 0)
+        except ValueError:
+            length = -1
+        if not 0 <= length <= MAX_BODY:
+            self.close_connection = True
+            return self._json({'ok': False, 'error': 'body too large'}, 413)
+        raw = self.rfile.read(length) if length else b''
         action = ACTIONS.get(route[5:])
         if action is None:
             return self._json({'ok': False, 'error': 'unknown action'}, 404)

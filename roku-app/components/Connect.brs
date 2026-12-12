@@ -32,7 +32,7 @@ sub init()
     m.top.findNode("padTitle").text = tx("pad_title")
 
     m.again.observeField("fire", "onTimer")
-    m.state = ""            ' searching | none | network | old_app | old_pc
+    m.state = ""            ' searching | none | network | old_app | old_pc | key
     m.twoButtons = false
     m.button = 0
     m.task = invalid
@@ -70,7 +70,7 @@ sub onSearched()
         return
     end if
     if task.typed <> "" then                ' the address typed by hand did not answer
-        if task.reason = "old_app" or task.reason = "old_pc" then
+        if task.reason = "old_app" or task.reason = "old_pc" or task.reason = "key" then
             closePad()
             show(task.reason)
         else
@@ -97,6 +97,7 @@ sub show(state as String)
         network: [tx("conn_network_label"), tx("conn_network_title"), tx("conn_network_body")]
         old_app: [tx("conn_update_label"), tx("conn_old_app_title"), tx("conn_old_app_body")]
         old_pc: [tx("conn_update_label"), tx("conn_old_pc_title"), tx("conn_old_pc_body")]
+        key: [tx("conn_update_label"), tx("conn_key_title"), tx("conn_key_body")]
     }
     if not texts.DoesExist(state) then state = "none"
     m.state = state

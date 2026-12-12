@@ -329,7 +329,7 @@ def test_setting_up_a_tv_from_password_to_installed_app(program, fake_tv):
     wait_for(lambda: program.tv_message['code'] != 'installing', 30, 'the installation')
     assert program.tv_message['code'] == 'installed', program.tv_message
     assert program.server is not None                                            # the app is going to look for it
-    assert fake_tv.config == {'server': f'http://127.0.0.1:{program.server.port}/'}
+    assert fake_tv.config == {'server': f'http://127.0.0.1:{program.server.port}/', 'key': config.tv_key()}
     assert fake_tv.dev_app == ('PipTV', roku.app_version())
     wait_for(lambda: program.tv.get('app') is True, 10, 'the TV to show the app')
     assert program.tv['open'] and program.tv['app_version'] == roku.app_version() and not program.tv['update']
@@ -473,10 +473,10 @@ def test_off_means_off_for_a_tv_that_already_had_a_connection_open(program, libr
     program.turn_on()
     port = program.server.port
     tv = http.client.HTTPConnection('127.0.0.1', port, timeout=5)
-    tv.request('GET', '/api/home')
+    tv.request('GET', f'/k/{program.server.key}/api/home')
     home = json.loads(tv.getresponse().read())
     video = http.client.HTTPConnection('127.0.0.1', port, timeout=5)        # and a video in the middle of being sent
-    video.request('GET', '/' + home['featured']['up_next']['video'])
+    video.request('GET', f'/k/{program.server.key}/' + home['featured']['up_next']['video'])
     playing = video.getresponse()
     assert playing.status == 200 and playing.read(1000)
     assert program.turn_off()
@@ -507,6 +507,20 @@ def test_the_window_answers_only_its_own_address(control):
         c.putheader(TOKEN_HEADER, control.token)
         c.endheaders()
         assert c.getresponse().status == wanted, host
+
+
+def test_the_window_server_checks_the_token_before_reading(control):
+    import http.client
+    port = control.server_address[1]
+    for token, length, wanted in ((None, '10', 403), (control.token, 'many', 413), (control.token, str(1 << 30), 413),
+                                  (control.token, '-1', 413)):
+        c = http.client.HTTPConnection('127.0.0.1', port, timeout=5)
+        c.putrequest('POST', '/api/state')
+        if token:
+            c.putheader(TOKEN_HEADER, token)
+        c.putheader('Content-Length', length)
+        c.endheaders()                                     # the body is never sent: the answer must not wait for it
+        assert c.getresponse().status == wanted, (token is not None, length)
 
 
 def test_the_password_of_one_tv_is_not_offered_to_another(program):

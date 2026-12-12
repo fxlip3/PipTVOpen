@@ -390,7 +390,8 @@ def main():
 
     with sync_playwright() as p:
         browser = p.chromium.launch(channel='msedge', headless=True)
-        page = browser.new_page(viewport={'width': 1164, 'height': 741}, device_scale_factor=2 if showcase else 1)
+        page = browser.new_page(viewport={'width': 1164, 'height': 741}, device_scale_factor=2 if showcase else 1,
+                                bypass_csp=True)     # waits below run text as code, which the page forbids
         problems = []
         page.on('console', lambda m: problems.append(m.text) if m.type == 'error' else None)
         page.on('pageerror', lambda e: problems.append(str(e)))

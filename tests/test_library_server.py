@@ -7,7 +7,7 @@ import urllib.request
 import pytest
 from PIL import Image
 
-from piptv import client, config, paths, roku, server
+from piptv import __version__, client, config, paths, roku, server
 from piptv.library import Library, episode_number, episode_number_in_folder
 
 
@@ -155,7 +155,11 @@ def running(library_dir):
     thread.join(5)
 
 
-def call(srv, route, data=None, headers=None, method=None):
+def call(srv, route, data=None, headers=None, method=None, key=True):
+    """Ask the server like the TV app does: with the TV password first in the address (key=False: without it,
+    key='...': with another one)."""
+    if key:
+        route = f"k/{srv.key if key is True else key}/{route}"
     req = urllib.request.Request(f'http://127.0.0.1:{srv.port}/{route}', data=data, headers=headers or {},
                                  method=method)
     try:
@@ -211,6 +215,79 @@ def test_tv_saves_progress(running):
     assert running.library.progress[ep['id']]['position'] == 1.2
     assert call(running, 'api/progress', data=b'{"ep": 1}')[0] == 400
     assert call(running, 'api/progress', data=b'{"episode": "nope", "position": 1}')[0] == 404
+
+
+def test_a_broken_position_is_refused_and_never_breaks_the_answers(running, library_dir):
+    """Found in the security review: one request with NaN made every answer to the TV invalid JSON, for good."""
+    ep = next(iter(running.library.episodes.values()))
+    for bad in (b'NaN', b'Infinity', b'-5', b'true', b'"x"'):
+        body = b'{"episode": "%s", "position": %s}' % (ep['id'].encode(), bad)
+        assert call(running, 'api/progress', data=body)[0] == 400, bad
+    assert ep['id'] not in running.library.progress
+    body = json.dumps({'episode': ep['id'], 'position': 99999, 'duration': 3}).encode()
+    assert call(running, 'api/progress', data=body)[0] == 200
+    assert running.library.progress[ep['id']]['position'] == 3.0          # never past the end
+    status, _, home = call(running, 'api')
+    assert status == 200
+    json.loads(home, parse_constant=lambda name: pytest.fail(f'{name} in the answer'))
+    # a file broken before this fix: the bad entry is left out, the good one stays
+    other = [e for e in running.library.episodes if e != ep['id']][0]
+    config.write_json(paths.progress_file(), {ep['id']: {'position': 1.0, 'duration': 3.0, 'when': 1}})
+    raw = open(paths.progress_file(), encoding='utf-8').read()[:-1] + f', "{other}": {{"position": NaN}}}}'
+    open(paths.progress_file(), 'w', encoding='utf-8').write(raw)
+    lib2, _ = make_library(library_dir)
+    assert list(lib2.progress) == [ep['id']]
+
+
+def test_a_connection_that_asks_nothing_is_closed(running, monkeypatch):
+    import socket
+    monkeypatch.setattr(server.Handler, 'IDLE_SECONDS', 0.5)
+    with socket.create_connection(('127.0.0.1', running.port), timeout=5) as quiet:
+        quiet.settimeout(5)
+        assert quiet.recv(1) == b''                        # the server hung up instead of waiting for ever
+
+
+def test_without_the_tv_password_nothing_is_shown(running):
+    """Any device of the house can find the PipTV, but only the TV app installed by it sees the library."""
+    status, _, body = call(running, 'api', key=False)
+    assert status == 200 and json.loads(body) == {'piptv': 'ok', 'version': __version__, 'api': server.API_LEVEL,
+                                                   'key': False}
+    assert json.loads(call(running, 'api')[2])['key'] is True
+    ep = next(iter(running.library.episodes.values()))
+    home = json.loads(call(running, 'api/home')[2])
+    picture = home['rows'][-1]['cards'][0]['poster']
+    progress = json.dumps({'episode': ep['id'], 'position': 1}).encode()
+    for key in (False, 'wrong-password-of-another-computer'):
+        for route, data in (('api/home', None), ('video/' + ep['id'], None), (picture, None), ('api/progress', progress),
+                            ('api/title/' + ep['id'], None)):
+            status, _, body = call(running, route.lstrip('/'), data=data, key=key)
+            assert status == 403 and json.loads(body) == {'piptv': 'ok', 'error': 'key'}, (key, route)
+    status, _, body = call(running, 'api', key='wrong')
+    assert status == 403 and json.loads(body)['error'] == 'key'
+    assert ep['id'] not in running.library.progress
+
+
+def test_the_tv_password_is_made_once_and_kept(data_dir):
+    first = config.tv_key()
+    assert len(first) >= 20 and first == config.tv_key() == config.load()['tv_key']
+    assert set(first) <= set('ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_')
+
+
+def test_the_tv_password_never_reaches_the_log(library_dir):
+    from piptv import report
+    lib, _ = make_library(library_dir)
+    said = []
+    srv = server.Server(lib, 0, use_tmdb=False, log=said.append)
+    thread = threading.Thread(target=srv.serve_forever, daemon=True)
+    thread.start()
+    try:
+        call(srv, 'api/home')
+        call(srv, 'nothing/here')
+    finally:
+        srv.shutdown()
+        srv.server_close()
+    assert said and not any(srv.key in line for line in said)
+    assert srv.key not in report.scrub(f'GET http://192.168.0.10:8090/k/{srv.key}/api/home')
 
 
 def test_changes_need_the_token_of_this_computer(running, library_dir):

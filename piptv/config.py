@@ -2,6 +2,7 @@
 import json
 import locale
 import os
+import secrets
 
 from . import paths
 
@@ -13,6 +14,7 @@ DEFAULTS = {
     'tmdb_key': '',              # the user's own TMDB key (v4 token or v3 key); empty = TMDB is not used
     'roku': {},                  # {"ip", "user", "password"} of the TV in developer mode
     'encoders': {},              # result of the encoder detection (see encoders.py)
+    'tv_key': '',                # the TV password (made by tv_key(); the TV app gets it inside its package)
 }
 
 
@@ -49,6 +51,16 @@ def update(**changes) -> dict:
     cfg.update(changes)
     save(cfg)
     return cfg
+
+
+def tv_key() -> str:
+    """The password the TV app shows in every request. Made once, at random, and kept in config.json: nobody
+    types it. "Update the app on the TV" puts it inside the app's package."""
+    key = load().get('tv_key')
+    if not isinstance(key, str) or len(key) < 20:
+        key = secrets.token_urlsafe(24)          # letters, digits, - and _: fine inside an address
+        update(tv_key=key)
+    return key
 
 
 def system_language() -> str:

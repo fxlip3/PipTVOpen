@@ -2,7 +2,10 @@
 
 It only runs while PipTV is open. Nothing is installed as a service and nothing starts with the computer.
 
-For the TV (any device on the home network, read only except for watch progress):
+For the TV (a device on the home network that knows the TV password, read only except for watch progress).
+The password comes first in every address: /k/<password>/api/home. The TV app has it inside its package
+(config.tv_key(), sent by "Update the app on the TV"); nobody types it. Without it only GET /api answers
+(that this is a PipTV, and which version), so the app can still find the computer and say what is wrong.
   GET  /api/home                 rows of the home screen
   GET  /api/title/<id>           seasons and episodes of a title
   POST /api/progress             {"episode": id, "position": seconds, "duration": seconds}
@@ -36,7 +39,8 @@ from .network import local_ip
 
 TOKEN_HEADER = 'X-PipTV-Token'
 APP_HEADER = 'X-PipTV-App'          # the TV app says its version in every request
-API_LEVEL = 1                       # grows when an older TV app would no longer understand this server
+API_LEVEL = 2                       # grows when an older TV app would no longer understand this server
+                                    # (2: the TV password; an app of level 1 is told to update)
 DISCOVERY_PORT = 8090               # UDP; fixed, because the TV app has to know it before it knows anything else
 DISCOVERY_QUESTION = b'PIPTV?'
 MAX_BODY = 64 * 1024                # the TV only ever posts a few bytes of progress
@@ -74,6 +78,11 @@ def is_direct_address(host: str) -> bool:
         return False
 
 
+def hide_key(text: str) -> str:
+    """The TV password never goes to the log (nor to a problem report made from it)."""
+    return re.sub(r'/k/[^/\s"]+', '/k/***', text)
+
+
 def is_this_computer(address: str) -> bool:
     try:
         ip = ipaddress.ip_address(address.split('%')[0])
@@ -86,6 +95,11 @@ def is_this_computer(address: str) -> bool:
 
 class Handler(http.server.BaseHTTPRequestHandler):
     protocol_version = 'HTTP/1.1'
+    IDLE_SECONDS = 60       # a connection that sends no request for this long is closed (one thread each)
+
+    def handle_one_request(self):
+        self.connection.settimeout(self.IDLE_SECONDS)      # waiting for the request and reading it
+        super().handle_one_request()
 
     @property
     def library(self) -> Library:
@@ -132,6 +146,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.end_headers()
         if self.command == 'HEAD':
             return
+        self.connection.settimeout(None)    # a paused video stops reading for as long as it likes
         with open(path, 'rb') as f:
             f.seek(start)
             left = end - start + 1
@@ -154,14 +169,29 @@ class Handler(http.server.BaseHTTPRequestHandler):
 
     # ------------------------------------------------------------ who is asking
     def _allowed(self) -> bool:
+        """Addressed by IP, from the home network. Also splits the address: self.parts, self.key_given."""
+        path = urllib.parse.urlsplit(self.path).path
+        self.parts = [urllib.parse.unquote(p) for p in path.strip('/').split('/')]
+        self.key_given = None
+        if len(self.parts) >= 2 and self.parts[0] == 'k':        # /k/<password>/the/route
+            self.key_given, self.parts = self.parts[1], self.parts[2:] or ['']
         if not is_direct_address(self.headers.get('Host', '')):
             self._error(403, 'only by address')
             return False
         if is_home_network(self.client_address[0]):
-            self.server.note_client(self.client_address[0], self.path, self.headers.get(APP_HEADER) or '')
+            self.server.note_client(self.client_address[0], '/' + '/'.join(self.parts),
+                                    self.headers.get(APP_HEADER) or '')
             return True
         self._error(403, 'only devices on the home network')
         return False
+
+    def _key_ok(self) -> bool:
+        return self.key_given is not None and hmac.compare_digest(self.key_given.encode('utf-8'),
+                                                                  self.server.key.encode('utf-8'))
+
+    def _wrong_key(self):
+        # "piptv" in the answer: the app knows it found a PipTV, only without the right password
+        self._json({'piptv': 'ok', 'error': 'key'}, 403)
 
     def _admin(self) -> bool:
         """Requests that change things on the PC: from this computer, with the token from server.json."""
@@ -178,7 +208,14 @@ class Handler(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
         if not self._allowed():
             return
-        parts = [urllib.parse.unquote(p) for p in urllib.parse.urlsplit(self.path).path.strip('/').split('/')]
+        parts = self.parts
+        if parts == [''] or parts == ['api']:                   # "are you a PipTV?": open, it shows nothing
+            if self.key_given is not None and not self._key_ok():
+                return self._wrong_key()
+            return self._json({'piptv': 'ok', 'version': __version__, 'api': API_LEVEL,
+                               'key': self.key_given is not None})
+        if not self._key_ok():
+            return self._wrong_key()
         lib = self.library
         try:
             if parts[:2] == ['api', 'home']:
@@ -196,8 +233,6 @@ class Handler(http.server.BaseHTTPRequestHandler):
             if parts[0] == 'subtitle' and len(parts) == 3:
                 path = lib.subtitle(parts[1], parts[2].split('.')[0])
                 return self._subtitle(path) if path else self._error(404)
-            if parts == [''] or parts == ['api']:
-                return self._json({'piptv': 'ok', 'version': __version__, 'api': API_LEVEL})
             self._error(404)
         except (ConnectionResetError, BrokenPipeError, ConnectionAbortedError):
             pass  # the TV drops connections when seeking: normal
@@ -214,7 +249,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             self.close_connection = True
             return self._error(413, 'body too large')
         body = self.rfile.read(length) if length else b''
-        route = urllib.parse.urlsplit(self.path).path.rstrip('/')
+        route = '/' + '/'.join(self.parts).rstrip('/')
         if route == '/api/shutdown':
             if self._admin():
                 self._json({'ok': True})
@@ -227,6 +262,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 self._json({'titles': titles, 'episodes': episodes})
             return
         if route == '/api/progress':
+            if not self._key_ok():
+                return self._wrong_key()
             try:
                 d = json.loads(body or b'{}')
                 ok = self.library.record(d['episode'], d['position'], d.get('duration'))
@@ -245,9 +282,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 raise
 
     def log_message(self, fmt, *args):
-        line = str(args[0] if args else '')
-        if self.server.log and '/img/' not in line and not line.startswith('GET /api HTTP'):
-            self.server.log(f'[{self.client_address[0]}] ' + (fmt % args))
+        line = hide_key(str(args[0] if args else ''))
+        if self.server.log and '/img/' not in line and not re.match(r'GET (/k/\S+)?/api HTTP', line):
+            self.server.log(f'[{self.client_address[0]}] ' + hide_key(fmt % args))
 
 
 class Beacon(threading.Thread):
@@ -304,9 +341,10 @@ class Server(socketserver.ThreadingMixIn, http.server.HTTPServer):
     allow_reuse_address = os.name != 'nt'
 
     def __init__(self, library: Library, port: int, token: str | None = None, log=None, use_tmdb: bool = True,
-                 discovery_port: int | None = None):
+                 discovery_port: int | None = None, key: str | None = None):
         self.library = library
         self.token = token or secrets.token_urlsafe(24)
+        self.key = key or config.tv_key()       # the TV password
         self.log = log
         self.use_tmdb = use_tmdb
         self._metadata_lock = threading.Lock()
