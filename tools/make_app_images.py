@@ -71,7 +71,7 @@ def focus_ring(d):
 def footprint(d):
     """Mark of the chosen season when the list is not focused (teal bar + faint background)."""
     d.rounded_rectangle([0, 0, 39, 39], radius=8, fill=(255, 255, 255, 18))
-    d.rounded_rectangle([6, 9, 9, 30], radius=2, fill=(25, 181, 168, 255))
+    d.rounded_rectangle([2, 10, 5, 29], radius=2, fill=(25, 181, 168, 255))   # at the edge, away from the name
 
 
 def main():

@@ -12,10 +12,10 @@ idea and ended up building the whole thing, to use at home. It is here in case i
 More about it, in plain words: the [project page](docs/index.html).
 
 <p align="center">
-  <a href="docs/img/home.en.png"><img src="docs/img/home.en.png" width="32%" alt="Home: PipTV turned on, with the library and the TV connected"></a>
-  <a href="docs/img/add.en.png"><img src="docs/img/add.en.png" width="32%" alt="Add: each video is marked as just copy or needs converting, with the reason"></a>
-  <a href="docs/img/library.en.png"><img src="docs/img/library.en.png" width="32%" alt="Library: a grid of posters"></a>
-  <br><sub>The program window, with sample videos (the titles and posters are made up).</sub>
+  <a href="docs/img/tv-posters.jpg"><img src="docs/img/tv-posters.jpg" width="32%" alt="On the TV: the PipTV app on a Roku TV, with a row of posters"></a>
+  <a href="docs/img/add.en.png"><img src="docs/img/add.en.png" width="32%" alt="On the computer: each video marked as just copy or needs converting, with the reason"></a>
+  <a href="docs/img/library.en.png"><img src="docs/img/library.en.png" width="32%" alt="On the computer: the library, a grid of posters"></a>
+  <br><sub>On the TV: a real screenshot, with the author's own library (posters from TMDB). On the computer: sample videos with made-up titles.</sub>
 </p>
 
 It also takes good care of a case the usual tools handle badly: **anime and films with styled subtitles** (ASS

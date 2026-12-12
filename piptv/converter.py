@@ -163,10 +163,89 @@ def _external_subtitles(path: str, languages) -> list[SubtitleOption]:
             continue
         full = os.path.join(folder, n)
         kind = 'ass' if ext.lower() in ('.ass', '.ssa') else 'text'
+        if kind == 'ass' and ass_is_plain(_ass_text_of_file(full)):
+            kind = 'text'                   # only dialogue: it can stay separate, on/off on the TV
         language = langs.detect(base[len(stem):], languages) or srt.guess_language(full)
         result.append(SubtitleOption('ext:' + full, f'File: {n}', kind, path=full,
                                      preferred=language in wanted, language=language))
     return result
+
+
+# ---------------------------------------------------------------- ASS: styled or plain?
+
+# Inside {...}, what a plain subtitle uses: italic, bold, underline, strike-out, line breaks, going back to the
+# style, top/bottom placement. Anything else (positions, colours, fonts, fades, karaoke, drawings...) is styling.
+_PLAIN_TAG = re.compile(r'\\(?:[ibus]\d*|[Nnh]|an?\d+|r[^\\}]*)')
+ASS_SAMPLE_SECONDS = 600            # the first ten minutes tell: openings, signs and karaoke come early
+PLAIN_ASS_MAX_STYLES = 3            # Default, an italic and a top one, say; typeset episodes use many
+
+
+def ass_is_plain(text: str) -> bool:
+    """Is this ASS subtitle only dialogue (it can go separate, as SRT, losing nothing that matters)?
+
+    Not plain: an override tag other than italic/bold/underline/line breaks/top-bottom placement, a drawing,
+    an Effect (karaoke, scrolling), or more than PLAIN_ASS_MAX_STYLES styles in use. No dialogue at all: not
+    plain either (nothing to judge by; burning it is the safe choice).
+    """
+    styles, lines = set(), 0
+    in_events, fields = False, []
+    for raw in text.splitlines():
+        line = raw.strip()
+        if line.startswith('['):
+            in_events = line.lower() == '[events]'
+            continue
+        if not in_events:
+            continue
+        if line.lower().startswith('format:'):
+            fields = [f.strip().lower() for f in line.split(':', 1)[1].split(',')]
+            continue
+        if not line.lower().startswith('dialogue:') or 'text' not in fields:
+            continue
+        values = line.split(':', 1)[1].split(',', len(fields) - 1)
+        if len(values) < len(fields):
+            continue
+        event = dict(zip(fields, values, strict=False))
+        lines += 1
+        styles.add(event.get('style', '').strip().lower())
+        if event.get('effect', '').strip():
+            return False
+        for block in re.findall(r'\{([^}]*)\}', event['text']):
+            if '\\' in block and _PLAIN_TAG.sub('', block).count('\\'):
+                return False
+    return lines > 0 and len(styles) <= PLAIN_ASS_MAX_STYLES
+
+
+def _ass_text_of_file(path: str) -> str:
+    try:
+        with open(path, 'rb') as f:
+            raw = f.read()
+    except OSError:
+        return ''
+    try:
+        return raw.decode('utf-8-sig')
+    except UnicodeDecodeError:
+        return raw.decode('cp1252', errors='replace')
+
+
+def _ass_text_of_stream(path: str, index: int, ffmpeg: str | None) -> str:
+    """The first ASS_SAMPLE_SECONDS of an ASS track of the video, as text ('' if it cannot be read)."""
+    if not ffmpeg:
+        return ''
+    r = ff.run([ffmpeg, '-v', 'error', '-t', str(ASS_SAMPLE_SECONDS), '-i', path, '-map', f'0:{int(index)}',
+                '-c:s', 'copy', '-f', 'ass', '-'])
+    return r.stdout if r.returncode == 0 else ''
+
+
+def _ffmpeg_beside(ffprobe: str) -> str | None:
+    """ffmpeg sits next to ffprobe (the bundled one, winget, Chocolatey, Scoop...)."""
+    folder, name = os.path.split(ffprobe)
+    candidate = os.path.join(folder, name.lower().replace('ffprobe', 'ffmpeg'))
+    if folder and os.path.exists(candidate):
+        return candidate
+    try:
+        return ff.find()[0]
+    except FileNotFoundError:
+        return None                         # the track then counts as styled: burned, as before
 
 
 def choose_default(options: list[SubtitleOption]) -> str:
@@ -196,6 +275,7 @@ def probe(path: str, ffprobe: str, languages=('pt',)) -> MediaItem:
     if video is None:
         raise RuntimeError('the file has no video stream')
     subtitles = [SubtitleOption('none', 'No subtitles')]
+    ffmpeg = None                           # looked for only when there is an ASS track to read
     for s in streams:
         if s.get('codec_type') != 'subtitle':
             continue
@@ -203,6 +283,11 @@ def probe(path: str, ffprobe: str, languages=('pt',)) -> MediaItem:
         kind = 'ass' if codec in ASS_CODECS else 'text' if codec in TEXT_CODECS else 'image' if codec in IMAGE_CODECS else ''
         if not kind:
             continue
+        if kind == 'ass':
+            if ffmpeg is None:
+                ffmpeg = _ffmpeg_beside(ffprobe)
+            if ass_is_plain(_ass_text_of_stream(path, s['index'], ffmpeg)):
+                kind = 'text'               # only dialogue: it can stay separate, on/off on the TV
         tags, disp = s.get('tags', {}), s.get('disposition', {})
         lang, title = tags.get('language', ''), tags.get('title', '')
         label = f"Track {s['index']}: {lang or '?'}" + (f' · {title}' if title else '') \

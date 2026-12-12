@@ -58,7 +58,8 @@ main > :last-child { margin-bottom: 30px; }
 .btn.danger { color: var(--bad); }
 .btn:disabled { opacity: .45; cursor: default; }
 .btn:focus-visible, .nav-item:focus-visible, .power:focus-visible, .link:focus-visible, .icon:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--accent-soft); outline-offset: 2px; }
-.link { border: 0; background: none; padding: 0; color: var(--accent-soft); font-weight: 700; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.link { border: 0; background: none; padding: 0; color: var(--accent-soft); font-weight: 700; cursor: pointer; text-decoration: none; }
+.link:hover { color: #fff; }
 .icon { border: 0; background: none; color: var(--muted); padding: 6px; border-radius: 8px; cursor: pointer; display: flex; }
 .icon:hover { background: rgba(255, 255, 255, .07); color: var(--text); }
 .icon svg { width: 16px; height: 16px; }

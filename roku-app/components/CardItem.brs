@@ -80,7 +80,7 @@ sub aoConteudo()
     m.nome.text = card.name
     if c.estilo = "landscape" then
         m.selo.visible = false
-        if card.up_next <> invalid then m.sub.text = linhaCurta(card.up_next) else m.sub.text = ""
+        if card.up_next <> invalid and card.kind <> "movie" then m.sub.text = linhaCurta(card.up_next) else m.sub.text = ""
         frac = 0
         if card.up_next <> invalid then frac = card.up_next.progress
     else

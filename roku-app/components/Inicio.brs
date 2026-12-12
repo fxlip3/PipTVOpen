@@ -225,9 +225,10 @@ sub atualizarBotoes()
         return
     end if
     p = m.destaque.up_next
+    filme = (m.destaque.kind = "movie")     ' a film has no "Ep. 1"
     if p <> invalid and p.progress > 0 and p.progress < 1 then
-        m.b1.text = txn("continue_ep_n", p.number.toStr())
-    else if p <> invalid then
+        if filme then m.b1.text = tx("continue") else m.b1.text = txn("continue_ep_n", p.number.toStr())
+    else if p <> invalid and not filme then
         m.b1.text = txn("watch_ep_n", p.number.toStr())
     else
         m.b1.text = tx("watch")

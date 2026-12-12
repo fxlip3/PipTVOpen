@@ -234,3 +234,62 @@ def test_pause_and_stop_reach_a_program_started_by_a_launcher(tmp_path):
         assert mark.stat().st_size == ended                        # and it ended with its launcher
     finally:
         ff.kill(proc)
+
+
+# ---------------------------------------------------------------- ASS without styling
+
+PLAIN_ASS = """[Script Info]
+ScriptType: v4.00+
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Default,Arial,20,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,1,0,2,10,10,10,1
+Style: Italics,Arial,20,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,0,1,0,0,100,100,0,0,1,1,0,2,10,10,10,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.20,0:00:01.50,Default,Ana,0,0,0,,Olá, você está aí?
+Dialogue: 0,0:00:01.60,0:00:03.00,Default,,0,0,0,,Não, isso não é {\\i1}muito{\\i0} bom,\\Nmas tudo bem.
+Dialogue: 0,0:00:03.10,0:00:04.00,Italics,,0,0,0,,{\\an8}(lá em cima){nota do tradutor: piada}
+"""
+
+
+def _with(line):
+    return PLAIN_ASS + line + '\n'
+
+
+def test_an_ass_subtitle_with_only_dialogue_is_plain():
+    assert converter.ass_is_plain(PLAIN_ASS)
+    for styled in (r'{\pos(160,30)}PLACA', r'{\fad(200,200)}Some', r'{\c&H00FFFF&}Amarelo', r'{\k20}ka{\k20}ra',
+                   r'{\p1}m 0 0 l 10 10{\p0}', r'{\fnComic Sans}Outra fonte', r'{\move(0,0,10,10)}Anda'):
+        assert not converter.ass_is_plain(_with(f'Dialogue: 0,0:00:05.00,0:00:06.00,Default,,0,0,0,,{styled}')), styled
+    assert not converter.ass_is_plain(_with('Dialogue: 0,0:00:05.00,0:00:06.00,Default,,0,0,0,Karaoke,la la'))
+    many = ''.join(f'Dialogue: 0,0:00:05.00,0:00:06.00,Style{n},,0,0,0,,linha\n' for n in range(3))
+    assert not converter.ass_is_plain(PLAIN_ASS + many)                      # typeset episodes use many styles
+    assert not converter.ass_is_plain(PLAIN_ASS.split('[Events]')[0])        # nothing to judge by: burn it
+
+
+def test_a_video_with_a_plain_ass_track_keeps_it_separate(tools, media, tmp_path):
+    """Nothing in it the Roku cannot show: no need to re-encode the whole video to burn it in."""
+    (tmp_path / 'plain.ass').write_text(PLAIN_ASS, encoding='utf-8')
+    video = tmp_path / 'show.mkv'
+    r = subprocess.run([tools[0], '-v', 'error', '-y', '-f', 'lavfi', '-i', 'color=c=black:s=320x180:d=5:r=24',
+                        '-i', str(tmp_path / 'plain.ass'), '-map', '0:v', '-map', '1:s', '-c:v', 'libx264',
+                        '-pix_fmt', 'yuv420p', '-c:s', 'ass', '-metadata:s:s:0', 'language=por', str(video)],
+                       capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    item = converter.probe(str(video), tools[1], ['pt'])
+    option = item.option()
+    assert option.kind == 'text' and option.codec == 'ASS'
+    options = converter.Options(str(tmp_path))
+    assert converter.effective_mode(item, options) == 'separate'
+    assert converter.video_compatible(item, options)                        # so it is only copied
+    # the same subtitle as a file next to the video
+    plain = tmp_path / 'film.mkv'
+    plain.write_bytes(video.read_bytes())
+    (tmp_path / 'film.pt-BR.ass').write_text(PLAIN_ASS, encoding='utf-8')
+    item = converter.probe(str(plain), tools[1], ['pt'])
+    assert item.option().key.startswith('ext:') and item.option().kind == 'text'
+    # and a styled one still goes into the picture
+    styled = converter.probe(str(media / 'anime.mkv'), tools[1], ['pt'])
+    assert styled.option().kind == 'ass' and converter.effective_mode(styled, options) == 'burn'

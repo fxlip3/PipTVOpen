@@ -15,7 +15,9 @@
     <Poster id="fundoB" width="1280" height="720" loadWidth="1280" loadHeight="720" opacity="0" />
     <Poster uri="pkg:/images/vela_inicio.png" width="1280" height="720" />
     <Poster uri="pkg:/images/logo_hd.png" translation="[56,30]" width="168" height="44" />
-    <Label id="relogio" translation="[1024,40]" width="200" horizAlign="right" color="0xA3B8BDFF" />
+    <!-- the clock on a faint dark pill: it stays readable over a light background -->
+    <Poster uri="pkg:/images/ret.9.png" translation="[1132,34]" width="92" height="36" blendColor="0x0A1012FF" opacity="0.6" />
+    <Label id="relogio" translation="[1132,34]" width="92" height="36" horizAlign="center" vertAlign="center" color="0xC9D8DBFF" />
 
     <Group id="info" translation="[56,92]">
       <Label id="rotulo" color="0x7FE0D6FF" />

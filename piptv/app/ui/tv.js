@@ -49,7 +49,8 @@ function tvHtml(d) {
   let buttons;
   if (tv.update) buttons = install('tv_update_now', true) + open;
   else if (tv.app === false) buttons = install('tv_install', true);
-  else buttons = open + install(tv.app === true ? 'tv_update' : 'tv_install', false);
+  // some TVs will not say which apps they have, but an app on screen is surely installed
+  else buttons = open + install(tv.app === true || tv.open ? 'tv_update' : 'tv_install', false);
   return `<p class="big">${esc(t(tv.power === 'PowerOn' ? 'tv_on' : 'tv_standby', { name }))}</p>
     <p class="fine">${lines.map(esc).join('<br>')}</p>${update}${message}
     <div class="row">${buttons}<button class="btn" data-action="tv-modal" data-step="2">${t('tv_change')}</button>${help}</div>`;

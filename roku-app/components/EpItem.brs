@@ -27,6 +27,8 @@ sub aoConteudo()
     m.img.uri = c.HDPosterUrl
     m.num.text = txn("ep_n", ep.number.toStr())
     m.numFundo.width = m.num.boundingRect().width + 12
+    m.num.visible = (c.filme <> true)          ' a film has no "Ep. 1"
+    m.numFundo.visible = m.num.visible
     if ep.title <> invalid and ep.title <> "" then m.titulo.text = ep.title else m.titulo.text = txn("episode_n", ep.number.toStr())
     dur = Int(ep.duration / 60 + 0.5)
     detalhe = dur.toStr() + " min"

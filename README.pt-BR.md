@@ -12,10 +12,10 @@ empolguei com a ideia e acabei criando a solução inteira, para usar em casa. E
 alguém. Mais sobre ele, em palavras simples: a [página do projeto](docs/index.html).
 
 <p align="center">
-  <a href="docs/img/home.pt.png"><img src="docs/img/home.pt.png" width="32%" alt="Início: o PipTV ligado, com a biblioteca e a TV conectada"></a>
-  <a href="docs/img/add.pt.png"><img src="docs/img/add.pt.png" width="32%" alt="Adicionar: cada vídeo marcado como só copiar ou precisa converter, com o motivo"></a>
-  <a href="docs/img/library.pt.png"><img src="docs/img/library.pt.png" width="32%" alt="Biblioteca: uma grade de capas"></a>
-  <br><sub>A janela do programa, com vídeos de exemplo (os títulos e as capas são inventados).</sub>
+  <a href="docs/img/tv-posters.jpg"><img src="docs/img/tv-posters.jpg" width="32%" alt="Na TV: o app PipTV numa Roku TV, com uma fileira de capas"></a>
+  <a href="docs/img/add.pt.png"><img src="docs/img/add.pt.png" width="32%" alt="No computador: cada vídeo marcado como só copiar ou precisa converter, com o motivo"></a>
+  <a href="docs/img/library.pt.png"><img src="docs/img/library.pt.png" width="32%" alt="No computador: a biblioteca, uma grade de capas"></a>
+  <br><sub>Na TV: captura real, com a biblioteca do próprio autor (capas do TMDB). No computador: vídeos de exemplo, com títulos inventados.</sub>
 </p>
 
 Ele também cuida bem de um caso que as ferramentas comuns resolvem mal: **anime e filmes com legenda estilizada**

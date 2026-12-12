@@ -106,9 +106,9 @@ sub aoCarregar()
         m.eps.itemSize = [1224, 232]
         m.top.findNode("epsTitulo").translation = [56, 392]
     else
-        m.eps.translation = [343, 428]
-        m.eps.itemSize = [937, 232]
-        m.top.findNode("epsTitulo").translation = [343, 392]
+        m.eps.translation = [356, 428]
+        m.eps.itemSize = [924, 232]
+        m.top.findNode("epsTitulo").translation = [356, 392]
     end if
     mostrarTemporada(primeiraVez)
     ' só pega o foco se esta tela estiver à mostra (o usuário pode ter voltado antes de a resposta chegar)
@@ -129,10 +129,11 @@ sub mostrarTemporada(focarProximo as Boolean)
     m.resumo.text = tp.overview
     m.fundo.uri = urlDe(tp.backdrop)
     p = tp.up_next
+    filme = (tp.kind = "movie")             ' a film has no "Ep. 1"
     if p.progress > 0 and p.progress < 1 then
-        m.b1.text = txn("continue_ep_n", p.number.toStr())
+        if filme then m.b1.text = tx("continue") else m.b1.text = txn("continue_ep_n", p.number.toStr())
     else
-        m.b1.text = txn("watch_ep_n", p.number.toStr())
+        if filme then m.b1.text = tx("watch") else m.b1.text = txn("watch_ep_n", p.number.toStr())
     end if
     if tp.kind = "movie" then m.epsTitulo.text = tx("movie_label") else m.epsTitulo.text = txn("episodes_count", tp.episodes.Count().toStr())
     raiz = CreateObject("roSGNode", "ContentNode")
@@ -141,7 +142,7 @@ sub mostrarTemporada(focarProximo as Boolean)
     for i = 0 to tp.episodes.Count() - 1
         ep = tp.episodes[i]
         c = linha.createChild("ContentNode")
-        c.addFields({ ep: ep })
+        c.addFields({ ep: ep, filme: filme })
         c.HDPosterUrl = urlDe(ep.thumb)
         if ep.id = p.id then idxProx = i
     end for

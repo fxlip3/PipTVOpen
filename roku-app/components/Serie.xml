@@ -32,14 +32,14 @@
     </Group>
 
     <Label id="tempsTitulo" translation="[56,392]" color="0xA3B8BDFF" />
-    <LabelList id="temps" translation="[56,422]" itemSize="[250,38]" itemSpacing="[0,4]" numRows="7"
+    <LabelList id="temps" translation="[69,422]" itemSize="[250,38]" itemSpacing="[0,16]" numRows="5"
       color="0xA3B8BDFF" focusedColor="0x061012FF"
       focusBitmapUri="pkg:/images/ret.9.png" focusFootprintBitmapUri="pkg:/images/pegada.9.png"
       vertFocusAnimationStyle="floatingFocus" textHorizAlign="left" />
 
-    <Label id="epsTitulo" translation="[343,392]" color="0xA3B8BDFF" />
-    <RowList id="eps" translation="[343,428]" itemComponentName="EpItem" numRows="1"
-      itemSize="[937,232]" rowItemSize="[[266,212]]" rowItemSpacing="[[20,0]]"
+    <Label id="epsTitulo" translation="[356,392]" color="0xA3B8BDFF" />
+    <RowList id="eps" translation="[356,428]" itemComponentName="EpItem" numRows="1"
+      itemSize="[924,232]" rowItemSize="[[266,212]]" rowItemSpacing="[[20,0]]"
       showRowLabel="[false]" drawFocusFeedback="false"
       rowFocusAnimationStyle="floatingFocus" />
   </children>

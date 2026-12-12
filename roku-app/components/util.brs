@@ -69,7 +69,9 @@ function extraCard(c as Object) as String
     p = c.up_next
     if p = invalid then return ""
     if p.progress > 0 and p.progress < 1 then
-        return txn("continue_item", linhaEp(p)) + " · " + txn("left_n", fmtMin(p.duration * (1 - p.progress)))
+        faltam = txn("left_n", fmtMin(p.duration * (1 - p.progress)))
+        if c.kind = "movie" then return tx("continue") + " · " + faltam
+        return txn("continue_item", linhaEp(p)) + " · " + faltam
     end if
     if c.progress > 0 and c.kind <> "movie" then return txn("next_item", linhaEp(p))
     return ""
