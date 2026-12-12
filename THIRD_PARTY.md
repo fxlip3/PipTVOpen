@@ -7,8 +7,8 @@ PipTV itself is licensed under the GNU General Public License v3 or later (see `
 | [FFmpeg](https://ffmpeg.org) (GPL build with libx264, libass, zimg) | converting videos, reading streams, extracting frames | GPL-3.0-or-later. Not in this repository; the Windows installer carries an unmodified build (see below). |
 | [Pillow](https://python-pillow.org) | resizing posters and thumbnails | MIT-CMU (HPND) |
 | [pywebview](https://pywebview.flowrl.com) | the program window (it shows the page with Microsoft Edge WebView2, which comes with Windows 11 and with most up-to-date Windows 10) | BSD-3-Clause |
-| [Sora](https://fonts.google.com/specimen/Sora) font | titles in the Roku app (`roku-app/fonts`) and on the project page (`docs/fonts`) | SIL Open Font License 1.1 (`roku-app/fonts/OFL-Sora.txt`) |
-| [Manrope](https://fonts.google.com/specimen/Manrope) font | text in the Roku app (`roku-app/fonts`) and on the project page (`docs/fonts`) | SIL Open Font License 1.1 (`roku-app/fonts/OFL-Manrope.txt`) |
+| [Sora](https://fonts.google.com/specimen/Sora) font | titles in the Roku app (`roku-app/fonts`) | SIL Open Font License 1.1 (`roku-app/fonts/OFL-Sora.txt`) |
+| [Manrope](https://fonts.google.com/specimen/Manrope) font | text in the Roku app (`roku-app/fonts`) | SIL Open Font License 1.1 (`roku-app/fonts/OFL-Manrope.txt`) |
 
 The font files are static instances generated from the variable fonts with fontTools; the font names were not changed.
 

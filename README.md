@@ -9,7 +9,6 @@ on a Roku TV with posters, seasons, "continue watching", "skip intro" and "next 
 than it should be. A Roku TV is not easy to send things to, there was never a USB stick around, some of what I wanted
 to watch was not on any streaming service, and no HDMI cable reached from the PC to the TV. I got excited about the
 idea and ended up building the whole thing, to use at home. It is here in case it is useful to someone else.
-More about it, in plain words: the [project page](docs/index.html).
 
 <p align="center">
   <a href="docs/img/tv-posters.jpg"><img src="docs/img/tv-posters.jpg" width="32%" alt="On the TV: the PipTV app on a Roku TV, with a row of posters"></a>

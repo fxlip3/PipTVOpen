@@ -8,7 +8,7 @@ no video of the person running it is touched. Nothing goes to the internet eithe
 use TMDB talk to a pretend one, on this computer (the same the tests use), and the TV is a pretend one too
 (no TV of the house is looked for or touched).
 
---showcase makes pictures that can be published (the page in docs/, the READMEs). Nothing of the computer that
+--showcase makes pictures that can be published (the READMEs, docs/img). Nothing of the computer that
 runs it shows: the addresses are example ones (192.168.0.10 for the computer, 192.168.0.20 for the pretend TV),
 the port is "the usual one", the folders live in a neutral place (D:\\PipTV-demo, removed at the end), the free
 disk space is a made-up number, and every title, poster and episode is made up and drawn here. The library

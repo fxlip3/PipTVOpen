@@ -9,7 +9,7 @@ capas, temporadas, "continuar assistindo", "pular abertura" e "próximo episódi
 mais difícil do que deveria. Mandar um vídeo para uma Roku TV não é simples, nunca tinha um pen drive por perto,
 algumas coisas que eu queria ver não estavam em nenhum streaming, e nenhum cabo HDMI chegava do PC até a TV. Me
 empolguei com a ideia e acabei criando a solução inteira, para usar em casa. Ela está aqui caso seja útil para mais
-alguém. Mais sobre ele, em palavras simples: a [página do projeto](docs/index.html).
+alguém.
 
 <p align="center">
   <a href="docs/img/tv-posters.jpg"><img src="docs/img/tv-posters.jpg" width="32%" alt="Na TV: o app PipTV numa Roku TV, com uma fileira de capas"></a>
