@@ -581,7 +581,7 @@ def convert(item: MediaItem, options: Options, ffmpeg: str, on_progress=None,
             speed = ''
             for line in proc.stdout:
                 if cancel.is_set():
-                    proc.kill()
+                    ff.kill(proc)
                     break
                 key, _, value = line.strip().partition('=')
                 if key == 'speed':

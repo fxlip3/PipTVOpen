@@ -423,10 +423,7 @@ class Jobs:
         self._cancel.set()
         proc = self._proc
         if proc is not None and proc.poll() is None:
-            try:
-                proc.kill()                 # works on a paused (frozen) process too
-            except OSError:
-                pass
+            ff.kill(proc)                   # with what it started; works on a paused (frozen) process too
 
     def _work(self):
         try:

@@ -176,3 +176,40 @@ def test_failed_conversion_leaves_nothing_behind(tools, media, tmp_path):
     result = converter.convert(item, converter.Options(str(tmp_path), encoder='cpu'), tools[0])
     assert result.status == 'error' and result.message
     assert not list(tmp_path.iterdir())
+
+
+@pytest.mark.skipif(os.name != 'nt', reason='Windows process families')
+def test_pause_and_stop_reach_a_program_started_by_a_launcher(tmp_path):
+    """Chocolatey and Scoop put a launcher on the PATH that starts the real ffmpeg as its child: pausing and
+    stopping must reach that child too (seen on the GitHub test machine)."""
+    import subprocess
+    import sys
+    import time
+
+    from piptv import ffmpeg as ff
+    mark = tmp_path / 'still writing.txt'
+    worker = ("import time, sys\nwhile True:\n    open(sys.argv[1], 'a').write('x')\n    time.sleep(0.05)\n")
+    launcher = f"import subprocess, sys; subprocess.call([sys.executable, '-c', {worker!r}, sys.argv[1]])"
+    proc = subprocess.Popen([sys.executable, '-c', launcher, str(mark)], creationflags=ff.NO_WINDOW)
+    try:
+        deadline = time.time() + 20
+        while (not mark.exists() or mark.stat().st_size < 5) and time.time() < deadline:
+            time.sleep(0.05)
+        assert ff.suspend(proc)
+        time.sleep(0.3)
+        frozen = mark.stat().st_size
+        time.sleep(0.6)
+        assert mark.stat().st_size == frozen                       # the child is frozen too
+        assert ff.resume(proc)
+        deadline = time.time() + 10
+        while mark.stat().st_size == frozen and time.time() < deadline:
+            time.sleep(0.05)
+        assert mark.stat().st_size > frozen
+        ff.kill(proc)
+        proc.wait(10)
+        time.sleep(0.5)
+        ended = mark.stat().st_size
+        time.sleep(0.6)
+        assert mark.stat().st_size == ended                        # and it ended with its launcher
+    finally:
+        ff.kill(proc)
